@@ -1,369 +1,335 @@
 
-/* =====================================================
-   GREENGROCER - SHOPAI
-   Text Assistant | Voice Assistant | Shop Commands
-===================================================== */
+"use strict";
 
 (() => {
-  "use strict";
-
   const chat = document.getElementById("shopAIChat");
   const form = document.getElementById("shopAIForm");
   const input = document.getElementById("shopAIInput");
   const voiceButton = document.getElementById("shopAIVoiceBtn");
 
-  if (!chat || !form || !input) return;
+  if (!chat || !form || !input) {
+    console.error("ShopAI: Required HTML elements are missing.");
+    return;
+  }
 
   let pendingAction = null;
-  let commandRecognition = null;
 
-  function addMessage(message, type = "ai") {
-    const div = document.createElement("div");
-    div.className = type === "user" ? "user-message" : "ai-message";
-    div.textContent = message;
-    chat.appendChild(div);
+  function addMessage(message, sender = "ai") {
+    const element = document.createElement("div");
+    element.className = sender === "user" ? "user-message" : "ai-message";
+    element.textContent = message;
+    chat.appendChild(element);
     chat.scrollTop = chat.scrollHeight;
+  }
+
+  function formatMoney(value) {
+    return window.money(Number(value) || 0);
   }
 
   function cleanName(value) {
     return value
       .toLowerCase()
-      .replace(/\b(kg|kgs|kilograms?|grams?|g|litres?|liters?|ml|packets?|packet|pieces?|piece|units?|unit|of|the|a|an)\b/gi, "")
+      .replace(/[.,!?]/g, "")
+      .replace(/\b(kg|kgs|gram|grams|packet|packets|piece|pieces|bottle|bottles|litre|litres|box|boxes|bag|bags|dozen)\b/g, "")
       .replace(/\s+/g, " ")
       .trim();
   }
 
   function findProduct(name) {
-    const search = cleanName(name);
+    const cleaned = cleanName(name);
 
-    return db.stock.find(product =>
-      product.name.toLowerCase() === search
+    return window.db.stock.find(product =>
+      product.name.toLowerCase() === cleaned
     );
   }
 
-  function askConfirmation(message, action) {
+  function getSalesToday() {
+    const today = window.localDateKey();
+
+    return window.db.sales.filter(sale =>
+      window.dateKey(sale.date) === today
+    );
+  }
+
+  function getSalesThisMonth() {
+    const month = window.monthKey(new Date());
+
+    return window.db.sales.filter(sale =>
+      window.monthKey(sale.date) === month
+    );
+  }
+
+  function getTopProducts() {
+    return window.groupSales(window.db.sales)
+      .sort((a, b) => b.quantity - a.quantity)
+      .slice(0, 5);
+  }
+
+  function answerQuestion(message) {
+    const text = message.toLowerCase().trim();
+    const db = window.db;
+
+    if (/^(hi|hello|hey)\b/.test(text)) {
+      return "Hello! 🌿 I'm ShopAI. I can help you check sales, stock, products, suppliers and pending credit.";
+    }
+
+    if (text.includes("today") && (text.includes("sale") || text.includes("revenue") || text.includes("earning"))) {
+      const sales = getSalesToday();
+
+      return `Today's revenue is ${formatMoney(
+        sales.reduce((sum, s) => sum + Number(s.total || 0), 0)
+      )}. You recorded ${sales.length} transactions and sold ${sales.reduce(
+        (sum, s) => sum + Number(s.quantity || 0), 0
+      )} units.`;
+    }
+
+    if (text.includes("month") && (text.includes("sale") || text.includes("revenue") || text.includes("earning"))) {
+      const sales = getSalesThisMonth();
+
+      return `This month's revenue is ${formatMoney(
+        sales.reduce((sum, s) => sum + Number(s.total || 0), 0)
+      )}. Total quantity sold: ${sales.reduce(
+        (sum, s) => sum + Number(s.quantity || 0), 0
+      )} units across ${sales.length} transactions.`;
+    }
+
+    if (text.includes("low stock")) {
+      const products = db.stock.filter(p => p.quantity > 0 && p.quantity <= 5);
+
+      return products.length
+        ? "Low stock products:\n" + products.map(p =>
+            `${p.name}: ${p.quantity} ${window.unitLabel(p.unit)}`
+          ).join("\n")
+        : "Great! There are no low-stock products.";
+    }
+
+    if (text.includes("out of stock")) {
+      const products = db.stock.filter(p => p.quantity <= 0);
+
+      return products.length
+        ? "Out of stock:\n" + products.map(p => p.name).join("\n")
+        : "No products are out of stock.";
+    }
+
+    if (text.includes("expiry") || text.includes("expiring")) {
+      const products = db.stock.filter(p => {
+        if (!p.expiry) return false;
+        const days = (new Date(p.expiry) - new Date()) / 86400000;
+        return days <= 30;
+      });
+
+      return products.length
+        ? "Please check these products:\n" + products.map(p =>
+            `${p.name}: ${p.expiry}`
+          ).join("\n")
+        : "No expiry alerts found.";
+    }
+
+    if (text.includes("top product") || text.includes("best selling") || text.includes("most sold")) {
+      const products = getTopProducts();
+
+      return products.length
+        ? "Top-selling products:\n" + products.map((p, i) =>
+            `${i + 1}. ${p.name}: ${p.quantity} ${window.unitLabel(p.unit)} — ${formatMoney(p.revenue)}`
+          ).join("\n")
+        : "No sales recorded yet.";
+    }
+
+    if (text.includes("pending credit") || text.includes("udhaar")) {
+      const total = db.credits.reduce(
+        (sum, credit) => sum + Number(credit.amount || 0), 0
+      );
+
+      return `Total pending customer credit is ${formatMoney(total)} across ${db.credits.length} records.`;
+    }
+
+    if (text.includes("total product") || text.includes("how many products")) {
+      return `You currently have ${db.stock.length} different products in your inventory.`;
+    }
+
+    if (text.includes("total stock")) {
+      const total = db.stock.reduce(
+        (sum, product) => sum + Number(product.quantity || 0), 0
+      );
+
+      return `Your inventory contains ${total} units in total. Remember, units may differ between products.`;
+    }
+
+    if (text.includes("supplier")) {
+      return `You have ${db.suppliers.length} supplier purchase records.`;
+    }
+
+    if (text.includes("help") || text.includes("what can you do")) {
+      return "Try asking:\n• Today's sales\n• Monthly revenue\n• Show low stock\n• Show expiry alerts\n• Top-selling products\n• Pending credit\n• Total products\n• Total stock";
+    }
+
+    return "I couldn't understand that question. Try asking about sales, revenue, stock, expiry, suppliers or credit.";
+  }
+
+  function requestConfirmation(action) {
     pendingAction = action;
-    addMessage(message + " Reply YES to confirm or NO to cancel.");
-  }
-
-  function answer(text) {
-    const q = text.toLowerCase().trim();
-
-    if (pendingAction) {
-      if (/^(yes|confirm|okay|ok)$/i.test(q)) {
-        const action = pendingAction;
-        pendingAction = null;
-        action();
-        return;
-      }
-
-      if (/^(no|cancel|stop)$/i.test(q)) {
-        pendingAction = null;
-        addMessage("Okay, I cancelled that action.");
-        return;
-      }
-
-      addMessage("Please reply YES to confirm or NO to cancel.");
-      return;
-    }
-
-    // Today's earnings
-    if (
-      q.includes("today") &&
-      (q.includes("earning") || q.includes("sales") || q.includes("revenue"))
-    ) {
-      const today = localDateKey();
-
-      const sales = db.sales.filter(s => dateKey(s.timestamp) === today);
-      const total = sales.reduce((sum, s) => sum + s.amount, 0);
-
-      addMessage(
-        `Today's earnings are ${money(total)} from ${sales.length} transactions.`
-      );
-      return;
-    }
-
-    // Monthly earnings
-    if (
-      q.includes("month") &&
-      (q.includes("earning") || q.includes("sales") || q.includes("revenue"))
-    ) {
-      const month = monthKey();
-
-      const sales = db.sales.filter(s => monthOf(s.timestamp) === month);
-      const total = sales.reduce((sum, s) => sum + s.amount, 0);
-
-      addMessage(
-        `This month's sales are ${money(total)} from ${sales.length} transactions.`
-      );
-      return;
-    }
-
-    // Stock query
-    if (q.includes("stock") || q.includes("inventory")) {
-      if (q.includes("low")) {
-        const low = db.stock.filter(p =>
-          p.quantity > 0 && p.quantity <= p.lowStockLimit
-        );
-
-        addMessage(
-          low.length
-            ? "Low stock: " + low.map(p => `${p.name} (${p.quantity})`).join(", ")
-            : "You have no low-stock products."
-        );
-        return;
-      }
-
-      if (q.includes("expiry") || q.includes("expire")) {
-        const today = localDateKey();
-        const products = db.stock.filter(p => p.expiry && p.expiry <=
-          new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
-        );
-
-        addMessage(
-          products.length
-            ? products.map(p => `${p.name}: expiry ${p.expiry}`).join(". ")
-            : "No products are expiring within the next 30 days."
-        );
-        return;
-      }
-
-      addMessage(
-        db.stock.length
-          ? "Current stock: " + db.stock.map(p => `${p.name}: ${p.quantity}`).join(", ")
-          : "No products have been added yet."
-      );
-      return;
-    }
-
-    // Top-selling products
-    if (q.includes("top") || q.includes("best selling") || q.includes("popular")) {
-      const groups = groupSales(db.sales).slice(0, 5);
-
-      addMessage(
-        groups.length
-          ? "Top-selling products: " +
-            groups.map((p, i) => `${i + 1}. ${p.name}, ${p.quantity} sold`).join(". ")
-          : "No sales have been recorded yet."
-      );
-      return;
-    }
-
-    // Pending credit
-    if (q.includes("credit") || q.includes("udhaar") || q.includes("pending payment")) {
-      const total = db.credits.reduce((sum, c) => sum + c.amount, 0);
-
-      addMessage(
-        `Total pending customer credit is ${money(total)} across ${db.credits.length} records.`
-      );
-      return;
-    }
-
-    // Total product count
-    if (q.includes("how many products") || q.includes("total products")) {
-      addMessage(`You currently have ${db.stock.length} different products.`);
-      return;
-    }
-
-    // Record sale command
-    const saleMatch = text.match(
-      /^record\s+([\d.]+)\s+(.+?)\s+sold\s+for\s+([\d.]+)(?:\s+rupees?)?$/i
-    );
-
-    if (saleMatch) {
-      const quantity = Number(saleMatch[1]);
-      const product = findProduct(saleMatch[2]);
-      const amount = Number(saleMatch[3]);
-
-      if (!product) {
-        addMessage("I couldn't find that product. Please check the product name in Stock.");
-        return;
-      }
-
-      if (quantity <= 0 || quantity > product.quantity) {
-        addMessage(`Available stock for ${product.name} is ${product.quantity}.`);
-        return;
-      }
-
-      const expected = quantity * product.sellingPrice;
-
-      if (Math.abs(amount - expected) > 0.01) {
-        addMessage(
-          `The calculated selling amount is ${money(expected)}. Your product price is ${money(product.sellingPrice)} per unit.`
-        );
-        return;
-      }
-
-      askConfirmation(
-        `Record ${quantity} units of ${product.name} for ${money(expected)}?`,
-        () => {
-          product.quantity -= quantity;
-
-          db.sales.push({
-            id: createId(),
-            productId: product.id,
-            productName: product.name,
-            quantity,
-            unitPrice: product.sellingPrice,
-            amount: expected,
-            costPrice: product.purchasePrice,
-            timestamp: Date.now()
-          });
-
-          saveDatabase();
-          refreshEverything();
-          addMessage("Sale recorded successfully!");
-        }
-      );
-      return;
-    }
-
-    // Add stock command for an existing product
-    const stockMatch = text.match(
-      /^add\s+([\d.]+)\s+(.+?)\s+to\s+stock$/i
-    );
-
-    if (stockMatch) {
-      const quantity = Number(stockMatch[1]);
-      const product = findProduct(stockMatch[2]);
-
-      if (!product || quantity <= 0) {
-        addMessage("Please check the product name and quantity.");
-        return;
-      }
-
-      askConfirmation(
-        `Add ${quantity} units of ${product.name} to stock?`,
-        () => {
-          product.quantity += quantity;
-          saveDatabase();
-          refreshEverything();
-          addMessage("Stock updated successfully!");
-        }
-      );
-      return;
-    }
-
-    // Supplier command
-    const supplierMatch = text.match(
-      /^supplier\s+(.+?)\s+supplied\s+([\d.]+)\s+(.+?)\s+for\s+([\d.]+)$/i
-    );
-
-    if (supplierMatch) {
-      const supplier = supplierMatch[1].trim();
-      const quantity = Number(supplierMatch[2]);
-      const product = findProduct(supplierMatch[3]);
-      const total = Number(supplierMatch[4]);
-
-      if (!product || quantity <= 0 || total < 0) {
-        addMessage("Please check the supplier, product and purchase details.");
-        return;
-      }
-
-      const unitPrice = total / quantity;
-
-      askConfirmation(
-        `${supplier} supplied ${quantity} units of ${product.name} for ${money(total)}. Confirm?`,
-        () => {
-          const oldQuantity = product.quantity;
-          const newQuantity = oldQuantity + quantity;
-
-          product.purchasePrice =
-            ((oldQuantity * product.purchasePrice) + (quantity * unitPrice)) /
-            newQuantity;
-
-          product.quantity = newQuantity;
-
-          db.suppliers.push({
-            id: createId(),
-            supplier,
-            productId: product.id,
-            productName: product.name,
-            quantity,
-            unitPrice,
-            totalCost: total,
-            timestamp: Date.now()
-          });
-
-          saveDatabase();
-          refreshEverything();
-          addMessage("Supplier purchase saved and stock updated!");
-        }
-      );
-      return;
-    }
 
     addMessage(
-      "I can help with today's earnings, monthly sales, stock, low-stock alerts, expiry, top products and pending credit. You can also ask me to record supported sales or stock updates."
+      `${action.description}\n\nType YES to confirm or NO to cancel.`
     );
   }
 
-  function handleMessage(text) {
-    if (!text.trim()) return;
+  function processConfirmation(message) {
+    const answer = message.trim().toLowerCase();
 
-    addMessage(text, "user");
-    answer(text);
+    if (answer === "no" || answer === "cancel") {
+      pendingAction = null;
+      return "Action cancelled. No changes were made.";
+    }
+
+    if (answer !== "yes") {
+      return "Please type YES to confirm or NO to cancel.";
+    }
+
+    const action = pendingAction;
+    pendingAction = null;
+
+    try {
+      action.execute();
+      window.saveDatabase();
+      window.refreshEverything();
+
+      return "Done! The transaction was saved successfully. 🌿";
+    } catch (error) {
+      console.error("ShopAI action failed:", error);
+      return "Sorry, I couldn't complete that action. Please check your product and stock.";
+    }
+  }
+
+  function parseCommand(message) {
+    const text = message.trim();
+
+    // Record sale:
+    // sell 3 Oreo
+    // record 3 Oreo sold
+
+    let match = text.match(
+      /^(?:sell|record)\s+(\d+(?:\.\d+)?)\s+(.+?)(?:\s+sold)?$/i
+    );
+
+    if (match) {
+      const quantity = Number(match[1]);
+      const product = findProduct(match[2]);
+
+      if (!product) return "I couldn't find that exact product in your stock.";
+
+      if (quantity <= 0) return "Please enter a valid quantity.";
+
+      if (quantity > product.quantity) {
+        return `Only ${product.quantity} ${window.unitLabel(product.unit)} of ${product.name} are available.`;
+      }
+
+      const total = quantity * product.sellingPrice;
+
+      requestConfirmation({
+        description:
+          `Sale details:\nProduct: ${product.name}\nQuantity: ${quantity} ${window.unitLabel(product.unit)}\nPrice per unit: ${formatMoney(product.sellingPrice)}\nTotal: ${formatMoney(total)}`,
+        execute: () => {
+          product.quantity -= quantity;
+
+          window.db.sales.push({
+            id: window.createId(),
+            productId: product.id,
+            productName: product.name,
+            quantity,
+            unit: product.unit,
+            unitPrice: product.sellingPrice,
+            total,
+            date: new Date().toISOString()
+          });
+        }
+      });
+
+      return null;
+    }
+
+    // Supplier stock addition:
+    // add 20 Oreo to stock
+
+    match = text.match(
+      /^add\s+(\d+(?:\.\d+)?)\s+(.+?)\s+to stock$/i
+    );
+
+    if (match) {
+      const quantity = Number(match[1]);
+      const product = findProduct(match[2]);
+
+      if (!product) return "I couldn't find that product.";
+      if (quantity <= 0) return "Enter a valid quantity.";
+
+      requestConfirmation({
+        description:
+          `Stock addition:\nProduct: ${product.name}\nQuantity: ${quantity} ${window.unitLabel(product.unit)}`,
+        execute: () => {
+          product.quantity += quantity;
+        }
+      });
+
+      return null;
+    }
+
+    return answerQuestion(text);
   }
 
   form.addEventListener("submit", event => {
     event.preventDefault();
 
-    const text = input.value.trim();
-    if (!text) return;
+    const message = input.value.trim();
+    if (!message) return;
 
+    addMessage(message, "user");
     input.value = "";
-    handleMessage(text);
+
+    const response = pendingAction
+      ? processConfirmation(message)
+      : parseCommand(message);
+
+    if (response) addMessage(response);
   });
 
-  // Voice command for ShopAI
-  if (voiceButton) {
-    voiceButton.addEventListener("click", () => {
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
+  window.shopAIReply = message => {
+    if (!message) return;
 
-      if (!SpeechRecognition) {
-        alert("Voice recognition is not supported. Please use Chrome.");
-        return;
-      }
+    addMessage(message, "user");
 
-      if (commandRecognition) {
-        try { commandRecognition.stop(); } catch (e) {}
-      }
+    const response = pendingAction
+      ? processConfirmation(message)
+      : parseCommand(message);
 
-      commandRecognition = new SpeechRecognition();
-      commandRecognition.lang = "en-IN";
-      commandRecognition.interimResults = false;
-
-      voiceButton.textContent = "🔴 Listening...";
-
-      commandRecognition.onresult = event => {
-        const spoken = event.results[0][0].transcript;
-        handleMessage(spoken);
-      };
-
-      commandRecognition.onerror = () => {
-        addMessage("Sorry, I couldn't hear that. Please try again.");
-      };
-
-      commandRecognition.onend = () => {
-        voiceButton.textContent = "🎙";
-      };
-
-      commandRecognition.start();
-    });
-  }
-
-  // Allow the main Voice Assist window to use ShopAI
-  window.shopAIReply = function (text) {
-    const response = document.getElementById("voiceResponse");
-    handleMessage(text);
-
-    if (response) {
-      response.textContent = "Your request was sent to ShopAI. Check the chat for its response.";
-    }
+    if (response) addMessage(response);
   };
 
-  // Initial welcome
-  addMessage("Hello! I'm ShopAI. Ask me about your shop's sales, stock, credit or reports.");
+  voiceButton?.addEventListener("click", () => {
+    const Recognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
+    if (!Recognition) {
+      addMessage("Voice input requires a supported browser such as Chrome.");
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+
+    recognition.onresult = event => {
+      input.value = event.results[0][0].transcript;
+      form.requestSubmit();
+    };
+
+    recognition.onerror = () => {
+      addMessage("I couldn't hear you clearly. Please try again.");
+    };
+
+    recognition.start();
+  });
+
+  addMessage(
+    "Hello! 🌿 I'm ShopAI. Ask me about your shop, or try: sell 3 Oreo, add 10 Rice to stock, or show today's revenue."
+  );
 })();
