@@ -1,0 +1,8 @@
+
+services:
+  green-grocery:
+    build: .
+    container_name: green-grocery
+    ports:
+      - "3000:80"
+    restart: unless-stopped
