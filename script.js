@@ -7,7 +7,7 @@
 
 const STORAGE_KEY = "gg_final_v1";
 const ACCOUNT_KEY = "gg_account_v1";
-const OLD_STORAGE_KEY = "greengrocer_complete";
+const OLD_STORAGE_KEY = "greengrocer_complete"; 
 
 let db = {
   stock: [],
