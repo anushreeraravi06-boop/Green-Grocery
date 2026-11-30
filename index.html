@@ -5,100 +5,99 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#789477">
-
-  <title>GreenGrocer | Every Shop Deserves Intelligence</title>
-
+  <title>GreenGrocer | Smart Shop Management</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
 
-<!-- ================= AUTHENTICATION ================= -->
-
+<!-- LOGIN AND REGISTRATION -->
 <section id="authScreen" class="auth-screen">
-
-  <div class="auth-card">
-
-    <div class="brand-logo">🌿</div>
+  <div class="auth-brand">
+    <div class="brand-logo">🛒🌿</div>
     <h1>GreenGrocer</h1>
     <p>Every Shop Deserves Intelligence</p>
+    <div class="brand-art">🥬 🍅 🥕 🥑 🍎</div>
+    <h3>Manage your shop smarter and easier.</h3>
+    <p>Sales • Stock • Suppliers • Credit • Reports</p>
+  </div>
 
-    <!-- REGISTER -->
-    <form id="registerForm">
+  <div class="auth-card">
+    <form id="loginForm">
+      <h2>Welcome Back!</h2>
+      <p>Login to your GreenGrocer account</p>
 
-      <h2>Create Your Shop Account</h2>
+      <label for="loginMobile">Mobile Number</label>
+      <input id="loginMobile" type="tel" placeholder="Enter mobile number">
 
-      <label>Shopkeeper Name</label>
-      <input id="regName" type="text" placeholder="Enter your name" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter password">
 
-      <label>Mobile Number</label>
-      <input id="regMobile" type="tel" placeholder="Enter mobile number"
-             pattern="[0-9]{10}" maxlength="10" required>
+      <div class="auth-links">
+        <label><input type="checkbox" id="rememberMe"> Remember me</label>
+        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+      </div>
 
-      <label>Create Password</label>
-      <input id="regPassword" type="password"
-             placeholder="Create password" required>
+      <button type="submit" class="primary-btn">Login</button>
 
-      <label>Confirm Password</label>
-      <input id="regConfirmPassword" type="password"
-             placeholder="Confirm password" required>
+      <div class="or-divider">OR</div>
 
-      <button type="submit">Create Account</button>
+      <button type="button" id="googleLoginBtn" class="google-btn">
+        <span class="google-icon">G</span>
+        Continue with Google
+      </button>
 
-      <p>Already registered?
+      <p class="auth-switch">
+        New to GreenGrocer?
+        <a href="#" id="showRegister">Register Now</a>
+      </p>
+      <p id="loginMessage" class="message" role="status"></p>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <h2>Create Account</h2>
+      <p>Register your shopkeeper account</p>
+
+      <label for="registerName">Shopkeeper Name</label>
+      <input id="registerName" type="text" placeholder="Your name" required>
+
+      <label for="registerMobile">Mobile Number</label>
+      <input id="registerMobile" type="tel" placeholder="Mobile number" required>
+
+      <label for="registerEmail">Email Address</label>
+      <input id="registerEmail" type="email" placeholder="Email address">
+
+      <label for="registerPassword">Password</label>
+      <input id="registerPassword" type="password" placeholder="Create password" required>
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input id="confirmPassword" type="password" placeholder="Confirm password" required>
+
+      <button type="submit" class="primary-btn">Create Account</button>
+      <p class="auth-switch">
+        Already have an account?
         <a href="#" id="showLogin">Login</a>
       </p>
-
+      <p id="registerMessage" class="message" role="status"></p>
     </form>
 
-    <!-- LOGIN -->
-    <form id="loginForm" class="hidden">
-
-      <h2>Welcome Back!</h2>
-
-      <label>Password</label>
-      <input id="loginPassword" type="password"
-             placeholder="Enter your password" required>
-
-      <button type="submit">Login</button>
-
-      <a href="#" id="showForgot">Forgot Password?</a>
-
-      <p>New shopkeeper?
-        <a href="#" id="showRegister">Create Account</a>
-      </p>
-
-    </form>
-
-    <!-- FORGOT PASSWORD -->
     <form id="forgotForm" class="hidden">
-
       <h2>Reset Password</h2>
-
-      <label>Registered Mobile Number</label>
-      <input id="forgotMobile" type="tel"
-             placeholder="Enter mobile number" maxlength="10" required>
-
-      <button type="submit">Continue</button>
-
-      <p><a href="#" id="backToLogin">Back to Login</a></p>
-
+      <p>Enter your registered email address</p>
+      <input id="forgotEmail" type="email" placeholder="Email address" required>
+      <button type="submit" class="primary-btn">Send Reset Link</button>
+      <a href="#" id="backToLogin">Back to Login</a>
+      <p id="forgotMessage" class="message" role="status"></p>
     </form>
-
   </div>
 </section>
 
+<!-- MAIN APPLICATION -->
+<section id="appScreen" class="app-screen hidden">
 
-<!-- ================= MAIN APPLICATION ================= -->
-
-<div id="appScreen" class="app-screen hidden">
-
-  <!-- SIDEBAR -->
   <aside class="sidebar">
-
     <div class="sidebar-brand">
       <span>🌿</span>
       <div>
@@ -107,1010 +106,406 @@
       </div>
     </div>
 
-    <nav class="navigation">
-
-      <button class="nav-btn active" data-page="dashboardPage">
-        🏠 Dashboard
-      </button>
-
-      <button class="nav-btn" data-page="salesPage">
-        💰 Sales
-      </button>
-
-      <button class="nav-btn" data-page="stockPage">
-        📦 Stock
-      </button>
-
-      <button class="nav-btn" data-page="smartStockPage">
-        🧠 Smart Stock
-      </button>
-
-      <button class="nav-btn" data-page="supplierPage">
-        🚚 Supplier
-      </button>
-
-      <button class="nav-btn" data-page="creditPage">
-        🧾 Credit / Udhaar
-      </button>
-
-      <button class="nav-btn" data-page="reportsPage">
-        📊 Reports
-      </button>
-
+    <nav id="mainNavigation">
+      <button class="nav-btn active" data-page="dashboardPage">🏠 Dashboard</button>
+      <button class="nav-btn" data-page="salesPage">🛍️ Sales</button>
+      <button class="nav-btn" data-page="stockPage">📦 Stock</button>
+      <button class="nav-btn" data-page="smartStockPage">🧠 Smart Stock</button>
+      <button class="nav-btn" data-page="supplierPage">🚚 Supplier</button>
+      <button class="nav-btn" data-page="creditPage">💳 Credit / Udhaar</button>
+      <button class="nav-btn" data-page="reportsPage">📊 Reports</button>
     </nav>
 
-    <div class="sidebar-bottom">
-
-      <button id="logoutBtn" class="logout-btn">
-        ↪ Logout
-      </button>
-
-    </div>
-
+    <button id="logoutBtn" class="logout-btn">↪ Logout</button>
   </aside>
 
-
-  <!-- MAIN CONTENT -->
   <main class="main-content">
-
-    <!-- TOP HEADER -->
-    <header class="top-header">
-
+    <header class="topbar">
       <div>
-        <h2 id="pageTitle">Dashboard</h2>
-        <p id="currentDate">Welcome to GreenGrocer</p>
+        <h3 id="currentPageTitle">Dashboard</h3>
+        <p id="currentDate"></p>
       </div>
-
-      <div class="header-right">
-        <span id="shopkeeperName">Shopkeeper</span>
-        <div class="profile-icon">👤</div>
+      <div class="user-info">
+        <span id="displayUserName">Shopkeeper</span>
+        <span class="user-avatar">👤</span>
       </div>
-
     </header>
 
-
-    <!-- ================= DASHBOARD ================= -->
-
+    <!-- DASHBOARD -->
     <section id="dashboardPage" class="page active-page">
-
-      <div class="welcome-section">
+      <div class="page-heading">
         <div>
           <h1>Welcome to GreenGrocer 🌿</h1>
-          <p>Manage your shop smarter, every day.</p>
+          <p>Your shop performance at a glance.</p>
         </div>
-
-        <button id="dashboardVoiceBtn" class="voice-button">
-          🎙 Voice Assist
-        </button>
+        <input type="date" id="dashboardDate">
       </div>
 
-
-      <!-- DASHBOARD METRICS -->
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
-          <span>Today's Sales</span>
-          <h2 id="todayRevenue">₹0.00</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Today's Transactions</span>
-          <h2 id="todayTransactions">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Total Products</span>
-          <h2 id="totalProducts">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Pending Udhaar</span>
-          <h2 id="pendingCredit">₹0.00</h2>
-        </div>
-
-      </div>
-
-
-      <!-- QUICK ACTIONS -->
-      <div class="section-heading">
-        <h2>Quick Actions</h2>
-      </div>
-
-      <div class="quick-actions">
-
-        <button data-page="salesPage">💰 Record Sale</button>
-        <button data-page="stockPage">📦 Add Stock</button>
-        <button data-page="supplierPage">🚚 Supplier Purchase</button>
-        <button data-page="creditPage">🧾 Add Udhaar</button>
-
-      </div>
-
-
-      <!-- RECENT SALES -->
-      <div class="content-card">
-
-        <div class="section-heading">
-          <h2>Recent Sales</h2>
-          <button data-page="salesPage">View All</button>
-        </div>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Amount</th>
-                <th>Date & Time</th>
-              </tr>
-            </thead>
-
-            <tbody id="recentSalesBody">
-              <tr>
-                <td colspan="4">No sales recorded yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-
-      <!-- VOICE ASSIST -->
-      <div class="content-card voice-card">
-
-        <div>
-          <h2>🎙 Meet ShopAI</h2>
-          <p>
-            Ask about your sales, stock, pending payments and shop reports.
-            You can also use supported voice commands.
-          </p>
-        </div>
-
-        <button id="openVoiceAssistant">Start Voice Assist</button>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= SALES ================= -->
-
-    <section id="salesPage" class="page hidden">
-
-      <div class="page-intro">
-        <h1>Sales Management</h1>
-        <p>Record sales and monitor your shop's earnings.</p>
-
-        <button id="openSaleModal" class="primary-btn">
-          + Add Sale
-        </button>
-      </div>
-
-
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
+      <div class="stats-grid">
+        <article class="stat-card">
           <span>Today's Revenue</span>
-          <h2 id="salesTodayRevenue">₹0.00</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Monthly Revenue</span>
-          <h2 id="salesMonthRevenue">₹0.00</h2>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <div class="section-heading">
-          <h2>Sales Records</h2>
-          <span>All recorded transactions</span>
-        </div>
-
-        <div class="table-wrapper">
-
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Total Amount</th>
-                <th>Date</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-
-            <tbody id="salesTableBody">
-              <tr>
-                <td colspan="6">No sales available.</td>
-              </tr>
-            </tbody>
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= STOCK ================= -->
-
-    <section id="stockPage" class="page hidden">
-
-      <div class="page-intro">
-
-        <h1>Stock Management</h1>
-        <p>Add products and manage available inventory.</p>
-
-        <button id="openStockModal" class="primary-btn">
-          + Add Product
-        </button>
-
-      </div>
-
-
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
-          <span>Total Products</span>
-          <h2 id="stockProductCount">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Total Stock Units</span>
-          <h2 id="totalStockUnits">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Low Stock Products</span>
-          <h2 id="lowStockCount">0</h2>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Available Products</h2>
-
-        <div class="table-wrapper">
-
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Purchase Price / Unit</th>
-                <th>Selling Price / Unit</th>
-                <th>Expiry Date</th>
-                <th>Added On</th>
-              </tr>
-            </thead>
-
-            <tbody id="stockTableBody">
-              <tr>
-                <td colspan="6">No products added yet.</td>
-              </tr>
-            </tbody>
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= SMART STOCK ================= -->
-
-    <section id="smartStockPage" class="page hidden">
-
-      <div class="page-intro">
-        <h1>🧠 Smart Stock</h1>
-        <p>Monitor stock levels and identify products that need attention.</p>
-      </div>
-
-
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
-          <span>Low Stock Alerts</span>
-          <h2 id="smartLowStock">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Expiring Products</span>
-          <h2 id="smartExpiryCount">0</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Out of Stock</span>
-          <h2 id="outOfStockCount">0</h2>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Low Stock Alerts</h2>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Available Quantity</th>
-                <th>Suggested Action</th>
-              </tr>
-            </thead>
-
-            <tbody id="lowStockTableBody">
-              <tr>
-                <td colspan="3">No low-stock alerts.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Expiry Alerts</h2>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Expiry Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody id="expiryTableBody">
-              <tr>
-                <td colspan="4">No expiry alerts.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Stock Prediction</h2>
-        <p>Estimated stock requirements based on recorded sales.</p>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Current Stock</th>
-                <th>Recent Sales</th>
-                <th>Prediction</th>
-              </tr>
-            </thead>
-
-            <tbody id="stockPredictionBody">
-              <tr>
-                <td colspan="4">Not enough sales data yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= SUPPLIER ================= -->
-
-    <section id="supplierPage" class="page hidden">
-
-      <div class="page-intro">
-
-        <h1>Supplier Management</h1>
-        <p>Record purchases and manage supplier information.</p>
-
-        <button id="openSupplierModal" class="primary-btn">
-          + Add Supplier Purchase
-        </button>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Supplier Purchase History</h2>
-
-        <div class="table-wrapper">
-
-          <table>
-            <thead>
-              <tr>
-                <th>Supplier</th>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Total Purchase Cost</th>
-                <th>Date & Time</th>
-              </tr>
-            </thead>
-
-            <tbody id="supplierTableBody">
-              <tr>
-                <td colspan="5">No supplier purchases recorded.</td>
-              </tr>
-            </tbody>
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= CREDIT / UDHAR ================= -->
-
-    <section id="creditPage" class="page hidden">
-
-      <div class="page-intro">
-
-        <h1>Credit / Udhaar Management</h1>
-        <p>Manage customer credit and payment records.</p>
-
-        <button id="openCreditModal" class="primary-btn">
-          + Add Udhaar
-        </button>
-
-      </div>
-
-
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
-          <span>Pending Amount</span>
-          <h2 id="creditPendingAmount">₹0.00</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Paid Amount</span>
-          <h2 id="creditPaidAmount">₹0.00</h2>
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Pending Customer Payments</h2>
-
-        <div class="table-wrapper">
-
-          <table>
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Mobile</th>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Amount</th>
-                <th>Date & Time</th>
-                <th>Payment</th>
-              </tr>
-            </thead>
-
-            <tbody id="creditTableBody">
-              <tr>
-                <td colspan="7">No pending credits.</td>
-              </tr>
-            </tbody>
-          </table>
-
-        </div>
-
-      </div>
-
-
-      <div class="content-card">
-
-        <h2>Paid Credit History</h2>
-
-        <div class="table-wrapper">
-
-          <table>
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Product</th>
-                <th>Amount</th>
-                <th>Paid Date</th>
-              </tr>
-            </thead>
-
-            <tbody id="paidCreditTableBody">
-              <tr>
-                <td colspan="4">No paid records.</td>
-              </tr>
-            </tbody>
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= REPORTS ================= -->
-
-    <section id="reportsPage" class="page hidden">
-
-      <div class="page-intro">
-
-        <h1>Reports & Analytics</h1>
-        <p>View daily, monthly and historical shop performance.</p>
-
-      </div>
-
-
-      <!-- REPORT FILTERS -->
-      <div class="content-card">
-
-        <h2>Choose Report Period</h2>
-
-        <div class="report-filters">
-
-          <div>
-            <label for="reportType">Report Type</label>
-
-            <select id="reportType">
-              <option value="daily">Daily Report</option>
-              <option value="monthly">Monthly Report</option>
-              <option value="yearly">Yearly Report</option>
-              <option value="all">All Records</option>
-            </select>
-          </div>
-
-          <div id="dailyFilter">
-            <label for="reportDate">Select Date</label>
-            <input type="date" id="reportDate">
-          </div>
-
-          <div id="monthlyFilter">
-            <label for="reportMonth">Select Month</label>
-            <input type="month" id="reportMonth">
-          </div>
-
-          <div id="yearlyFilter">
-            <label for="reportYear">Select Year</label>
-            <input type="number" id="reportYear"
-                   placeholder="Enter year" min="2000" max="2100">
-          </div>
-
-          <button id="generateReportBtn" class="primary-btn">
-            Generate Report
-          </button>
-
-          <button id="exportReportBtn" class="secondary-btn">
-            Export CSV
-          </button>
-
-        </div>
-
-      </div>
-
-
-      <!-- REPORT SUMMARY -->
-      <div class="dashboard-grid">
-
-        <div class="stat-card">
-          <span>Total Revenue</span>
-          <h2 id="reportRevenue">₹0.00</h2>
-        </div>
-
-        <div class="stat-card">
-          <span>Total Transactions</span>
-          <h2 id="reportTransactions">0</h2>
-        </div>
-
-        <div class="stat-card">
+          <h2 id="dashRevenue">₹0.00</h2>
+        </article>
+        <article class="stat-card">
           <span>Products Sold</span>
-          <h2 id="reportQuantity">0</h2>
-        </div>
-
+          <h2 id="dashQuantity">0 units</h2>
+        </article>
+        <article class="stat-card">
+          <span>Transactions</span>
+          <h2 id="dashTransactions">0</h2>
+        </article>
+        <article class="stat-card">
+          <span>Monthly Revenue</span>
+          <h2 id="dashMonthlyRevenue">₹0.00</h2>
+        </article>
       </div>
 
-
-      <!-- PRODUCT WISE REPORT -->
       <div class="content-card">
-
-        <h2>Product-wise Sales Report</h2>
-
-        <div class="table-wrapper">
-
+        <h3>Product-wise Sales</h3>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Total Quantity Sold</th>
-                <th>Total Revenue</th>
+                <th>Product</th><th>Quantity</th><th>Unit</th><th>Revenue</th>
               </tr>
             </thead>
-
-            <tbody id="reportTableBody">
-              <tr>
-                <td colspan="3">Generate a report to view details.</td>
-              </tr>
+            <tbody id="dashboardProductSales">
+              <tr><td colspan="4">No sales recorded.</td></tr>
             </tbody>
           </table>
-
         </div>
-
       </div>
 
+      <div class="two-column">
+        <div class="content-card">
+          <h3>Recent Sales</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Quantity</th><th>Unit</th><th>Total</th><th>Date</th></tr>
+              </thead>
+              <tbody id="recentSalesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="content-card">
+          <h3>Low Stock Alerts</h3>
+          <div id="dashboardLowStock">No alerts.</div>
+          <button class="secondary-btn" data-open-page="smartStockPage">View Details</button>
+        </div>
+      </div>
 
-      <!-- TOP SELLING PRODUCTS -->
       <div class="content-card">
-
-        <h2>Top-Selling Products</h2>
-
-        <div id="topProductsList">
-          No sales data available yet.
+        <h3>Quick Actions</h3>
+        <div class="quick-actions">
+          <button data-open-modal="saleModal">＋ New Sale</button>
+          <button data-open-modal="stockModal">＋ Add Product</button>
+          <button data-open-modal="supplierModal">＋ Add Supplier Purchase</button>
+          <button data-open-modal="creditModal">＋ Add Credit</button>
         </div>
-
       </div>
-
-
-      <!-- CHART -->
-      <div class="content-card">
-
-        <h2>Sales Overview</h2>
-
-        <div class="chart-container">
-          <canvas id="salesChart"></canvas>
-        </div>
-
-      </div>
-
+      <button id="openVoiceAssistant" class="secondary-btn">🎙 Voice Assist</button>
     </section>
 
+    <!-- SALES -->
+    <section id="salesPage" class="page">
+      <div class="page-heading">
+        <div><h1>Sales Management</h1><p>Record sales and monitor earnings.</p></div>
+        <button class="primary-btn" data-open-modal="saleModal">＋ Add Sale</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Today's Revenue</span><h2 id="salesTodayRevenue">₹0.00</h2></article>
+        <article class="stat-card"><span>Monthly Revenue</span><h2 id="salesMonthRevenue">₹0.00</h2></article>
+      </div>
+      <div class="content-card">
+        <h3>Sales Records</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th><th>Quantity</th><th>Unit</th><th>Unit Price</th><th>Total</th><th>Date</th><th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="stockPage" class="page">
+      <div class="page-heading">
+        <div><h1>Stock Management</h1><p>Manage your shop inventory.</p></div>
+        <button class="primary-btn" data-open-modal="stockModal">＋ Add Product</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Total Products</span><h2 id="totalProducts">0</h2></article>
+        <article class="stat-card"><span>Total Stock Units</span><h2 id="totalStockUnits">0</h2></article>
+        <article class="stat-card"><span>Low Stock Products</span><h2 id="stockLowCount">0</h2></article>
+      </div>
+      <div class="content-card">
+        <h3>Available Products</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th><th>Unit</th><th>Quantity</th><th>Purchase Price / Unit</th><th>Selling Price / Unit</th><th>Expiry</th><th>Added On</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMART STOCK -->
+    <section id="smartStockPage" class="page">
+      <div class="page-heading"><div><h1>Smart Stock</h1><p>Low stock, expiry and stock predictions.</p></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Low Stock</span><h2 id="smartLowCount">0</h2></article>
+        <article class="stat-card"><span>Expiring Soon</span><h2 id="smartExpiryCount">0</h2></article>
+        <article class="stat-card"><span>Out of Stock</span><h2 id="smartOutCount">0</h2></article>
+      </div>
+      <div class="content-card">
+        <h3>Low Stock Products</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>Product</th><th>Current Stock</th><th>Unit</th><th>Status</th></tr></thead><tbody id="lowStockTableBody"></tbody></table>
+        </div>
+      </div>
+      <div class="content-card">
+        <h3>Expiry Alerts</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>Product</th><th>Quantity</th><th>Unit</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody id="expiryTableBody"></tbody></table>
+        </div>
+      </div>
+      <div class="content-card">
+        <h3>Stock Forecast</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>Product</th><th>Available</th><th>Unit</th><th>Average Daily Sales</th><th>Estimated Days Left</th></tr></thead><tbody id="stockPredictionBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPLIER -->
+    <section id="supplierPage" class="page">
+      <div class="page-heading">
+        <div><h1>Supplier Management</h1><p>Record purchases from suppliers.</p></div>
+        <button class="primary-btn" data-open-modal="supplierModal">＋ Add Purchase</button>
+      </div>
+      <div class="content-card">
+        <h3>Supplier Purchase History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Supplier</th><th>Product</th><th>Quantity</th><th>Unit</th><th>Price / Unit</th><th>Total</th><th>Date</th></tr></thead>
+            <tbody id="supplierTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDIT -->
+    <section id="creditPage" class="page">
+      <div class="page-heading">
+        <div><h1>Credit / Udhaar</h1><p>Manage customer credit and payments.</p></div>
+        <button class="primary-btn" data-open-modal="creditModal">＋ Add Credit</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Pending Amount</span><h2 id="pendingCreditAmount">₹0.00</h2></article>
+        <article class="stat-card"><span>Paid Amount</span><h2 id="paidCreditAmount">₹0.00</h2></article>
+        <article class="stat-card"><span>Total Customers</span><h2 id="creditCustomerCount">0</h2></article>
+      </div>
+      <div class="content-card">
+        <h3>Pending Credits</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Mobile</th><th>Product</th><th>Quantity</th><th>Unit</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="creditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="content-card">
+        <h3>Payment History</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>Customer</th><th>Amount</th><th>Paid Date</th></tr></thead><tbody id="paidCreditTableBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reportsPage" class="page">
+      <div class="page-heading"><div><h1>Reports & Analytics</h1><p>View your shop performance.</p></div></div>
+      <div class="content-card">
+        <h3>Choose Report Period</h3>
+        <label for="reportType">Report Type</label>
+        <select id="reportType">
+          <option value="daily">Daily Report</option>
+          <option value="monthly" selected>Monthly Report</option>
+          <option value="yearly">Yearly Report</option>
+          <option value="all">All-Time Report</option>
+        </select>
+        <div id="dailyFilter">
+          <label for="reportDate">Select Date</label>
+          <input id="reportDate" type="date">
+        </div>
+        <div id="monthlyFilter">
+          <label for="reportMonth">Select Month</label>
+          <input id="reportMonth" type="month">
+        </div>
+        <div id="yearlyFilter">
+          <label for="reportYear">Select Year</label>
+          <input id="reportYear" type="number" min="2000" max="2100">
+        </div>
+        <button id="generateReportBtn" class="primary-btn">Generate Report</button>
+        <button id="exportReportBtn" class="secondary-btn">Export CSV</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Total Revenue</span><h2 id="reportRevenue">₹0.00</h2></article>
+        <article class="stat-card"><span>Total Quantity Sold</span><h2 id="reportQuantity">0 units</h2></article>
+        <article class="stat-card"><span>Total Transactions</span><h2 id="reportTransactions">0</h2></article>
+      </div>
+      <div class="content-card">
+        <h3>Product-wise Sales Report</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Quantity Sold</th><th>Unit</th><th>Total Revenue</th></tr></thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="content-card">
+        <h3>Top-Selling Products</h3>
+        <div id="topProductsList"></div>
+      </div>
+      <div class="content-card">
+        <h3>Sales Overview</h3>
+        <canvas id="salesChart"></canvas>
+      </div>
+    </section>
   </main>
+</section>
 
-</div>
-
-
-
-<!-- ================= SALE MODAL ================= -->
-
+<!-- SALE MODAL -->
 <div id="saleModal" class="modal hidden">
-
   <div class="modal-content">
-
-    <button class="close-modal" data-close="saleModal">×</button>
-
-    <h2>Add Sale Details</h2>
-    <p>Record a new cash sale.</p>
-
-    <form id="saleForm">
-
-      <label>Select Product</label>
-      <select id="saleProduct" required>
-        <option value="">Choose a product</option>
-      </select>
-
-      <label>Available Stock</label>
-      <input id="saleAvailableStock" type="text" readonly
-             placeholder="Available quantity">
-
-      <label>Selling Price Per Unit (₹)</label>
-      <input id="saleUnitPrice" type="text" readonly
-             placeholder="Automatically filled">
-
-      <label>Quantity</label>
-      <input id="saleQuantity" type="number" min="0.01"
-             step="any" placeholder="Enter quantity" required>
-
-      <label>Total Sale Amount (₹)</label>
-      <input id="saleAmount" type="number" readonly
-             placeholder="Automatically calculated">
-
-      <p class="form-note">
-        The total is calculated using the product's selling price.
-        Date and time are recorded automatically.
-      </p>
-
-      <button type="submit" class="primary-btn">Save Sale</button>
-
-    </form>
-
+    <button class="close-modal" data-close-modal aria-label="Close">×</button>
+    <h2>Record New Sale</h2>
+    <label for="saleProduct">Product</label>
+    <select id="saleProduct"></select>
+    <label for="saleAvailableStock">Available Stock</label>
+    <input id="saleAvailableStock" readonly>
+    <label for="saleQuantity">Quantity</label>
+    <input id="saleQuantity" type="number" min="1" placeholder="Enter quantity">
+    <label for="saleUnitPrice">Selling Price / Unit</label>
+    <input id="saleUnitPrice" readonly>
+    <label for="saleAmount">Total Amount</label>
+    <input id="saleAmount" readonly>
+    <button id="saveSaleBtn" class="primary-btn">Save Sale</button>
   </div>
-
 </div>
 
-
-
-<!-- ================= STOCK MODAL ================= -->
-
+<!-- STOCK MODAL -->
 <div id="stockModal" class="modal hidden">
-
   <div class="modal-content">
-
-    <button class="close-modal" data-close="stockModal">×</button>
-
-    <h2>Add Product to Stock</h2>
-
-    <form id="stockForm">
-
-      <label>Product Name</label>
-      <input id="stockProductName" type="text"
-             placeholder="Enter product name" required>
-
-      <label>Quantity</label>
-      <input id="stockQuantity" type="number" min="0.01"
-             step="any" placeholder="Enter quantity" required>
-
-      <label>Purchase Price Per Unit (₹)</label>
-      <input id="stockPurchasePrice" type="number"
-             min="0" step="0.01" placeholder="Enter purchase price" required>
-
-      <label>Selling Price Per Unit (₹)</label>
-      <input id="stockSellingPrice" type="number"
-             min="0" step="0.01" placeholder="Enter selling price" required>
-
-      <label>Expiry Date (Optional)</label>
-      <input id="stockExpiry" type="date">
-
-      <p class="form-note">
-        Date and time will be recorded automatically.
-        Use Supplier Purchase to restock an existing product.
-      </p>
-
-      <button type="submit" class="primary-btn">Save Product</button>
-
-    </form>
-
+    <button class="close-modal" data-close-modal aria-label="Close">×</button>
+    <h2>Add New Product</h2>
+    <label for="stockProductName">Product Name</label>
+    <input id="stockProductName" placeholder="Example: Oreo">
+    <label for="stockUnit">Selling Unit</label>
+    <select id="stockUnit">
+      <option value="packet">Packet</option>
+      <option value="piece">Piece</option>
+      <option value="kg">Kg</option>
+      <option value="gram">Gram</option>
+      <option value="litre">Litre</option>
+      <option value="bottle">Bottle</option>
+      <option value="box">Box</option>
+      <option value="dozen">Dozen</option>
+      <option value="bag">Bag</option>
+      <option value="other">Other</option>
+    </select>
+    <label for="stockQuantity">Quantity</label>
+    <input id="stockQuantity" type="number" min="0">
+    <label for="stockPurchasePrice">Purchase Price / Unit</label>
+    <input id="stockPurchasePrice" type="number" min="0" step="0.01">
+    <label for="stockSellingPrice">Selling Price / Unit</label>
+    <input id="stockSellingPrice" type="number" min="0" step="0.01">
+    <label for="stockExpiry">Expiry Date (Optional)</label>
+    <input id="stockExpiry" type="date">
+    <button id="saveStockBtn" class="primary-btn">Save Product</button>
   </div>
-
 </div>
 
-
-
-<!-- ================= SUPPLIER MODAL ================= -->
-
+<!-- SUPPLIER MODAL -->
 <div id="supplierModal" class="modal hidden">
-
   <div class="modal-content">
-
-    <button class="close-modal" data-close="supplierModal">×</button>
-
-    <h2>Supplier Purchase</h2>
-
-    <form id="supplierForm">
-
-      <label>Supplier Name</label>
-      <input id="supplierName" type="text"
-             placeholder="Enter supplier name" required>
-
-      <label>Product</label>
-      <select id="supplierProduct" required>
-        <option value="">Select product</option>
-      </select>
-
-      <label>Quantity Purchased</label>
-      <input id="supplierQuantity" type="number"
-             min="0.01" step="any" required>
-
-      <label>Purchase Price Per Unit (₹)</label>
-      <input id="supplierUnitPrice" type="number"
-             min="0" step="0.01" required>
-
-      <label>Total Purchase Cost (₹)</label>
-      <input id="supplierTotalCost" type="number" readonly>
-
-      <label>Expiry Date (Optional)</label>
-      <input id="supplierExpiry" type="date">
-
-      <p class="form-note">
-        The purchased quantity will be added to the existing stock.
-        Date and time are recorded automatically.
-      </p>
-
-      <button type="submit" class="primary-btn">
-        Save Supplier Purchase
-      </button>
-
-    </form>
-
+    <button class="close-modal" data-close-modal aria-label="Close">×</button>
+    <h2>Add Supplier Purchase</h2>
+    <label for="supplierName">Supplier Name</label>
+    <input id="supplierName">
+    <label for="supplierProduct">Product</label>
+    <select id="supplierProduct"></select>
+    <label for="supplierQuantity">Quantity</label>
+    <input id="supplierQuantity" type="number" min="1">
+    <label for="supplierUnitPrice">Purchase Price / Unit</label>
+    <input id="supplierUnitPrice" type="number" min="0" step="0.01">
+    <label for="supplierTotalCost">Total Purchase Cost</label>
+    <input id="supplierTotalCost" readonly>
+    <label for="supplierExpiry">Expiry Date (Optional)</label>
+    <input id="supplierExpiry" type="date">
+    <button id="saveSupplierBtn" class="primary-btn">Save Purchase</button>
   </div>
-
 </div>
 
-
-
-<!-- ================= CREDIT MODAL ================= -->
-
+<!-- CREDIT MODAL -->
 <div id="creditModal" class="modal hidden">
-
   <div class="modal-content">
-
-    <button class="close-modal" data-close="creditModal">×</button>
-
-    <h2>Add Customer Udhaar</h2>
-
-    <form id="creditForm">
-
-      <label>Customer Name</label>
-      <input id="creditCustomer" type="text"
-             placeholder="Enter customer name" required>
-
-      <label>Customer Mobile Number</label>
-      <input id="creditMobile" type="tel"
-             placeholder="Enter mobile number" maxlength="10" required>
-
-      <label>Select Product</label>
-      <select id="creditProduct" required>
-        <option value="">Choose a product</option>
-      </select>
-
-      <label>Quantity</label>
-      <input id="creditQuantity" type="number"
-             min="0.01" step="any" required>
-
-      <label>Total Credit Amount (₹)</label>
-      <input id="creditAmount" type="number" readonly>
-
-      <p class="form-note">
-        The amount is calculated automatically.
-        Stock is reduced when credit is issued.
-      </p>
-
-      <button type="submit" class="primary-btn">
-        Save Udhaar
-      </button>
-
-    </form>
-
+    <button class="close-modal" data-close-modal aria-label="Close">×</button>
+    <h2>Add Customer Credit</h2>
+    <label for="creditCustomer">Customer Name</label>
+    <input id="creditCustomer">
+    <label for="creditMobile">Mobile Number</label>
+    <input id="creditMobile" type="tel">
+    <label for="creditProduct">Product</label>
+    <select id="creditProduct"></select>
+    <label for="creditQuantity">Quantity</label>
+    <input id="creditQuantity" type="number" min="1">
+    <label for="creditAmount">Total Amount</label>
+    <input id="creditAmount" readonly>
+    <button id="saveCreditBtn" class="primary-btn">Save Credit</button>
   </div>
-
 </div>
 
-
-
-<!-- ================= VOICE ASSISTANT ================= -->
-
+<!-- VOICE ASSISTANT -->
 <div id="voiceModal" class="modal hidden">
-
-  <div class="modal-content voice-modal-content">
-
-    <button class="close-modal" data-close="voiceModal">×</button>
-
-    <div class="voice-icon">🎙</div>
-
-    <h2>ShopAI Voice Assist</h2>
-
-    <p>Talk to your shop assistant.</p>
-
-    <div id="voiceStatus" class="voice-status">
-      Ready to listen
-    </div>
-
-    <button id="startVoiceBtn" class="voice-button">
-      🎙 Start Speaking
-    </button>
-
-    <button id="stopVoiceBtn" class="secondary-btn">
-      Stop Listening
-    </button>
-
-    <div class="voice-transcript">
-      <h3>You said</h3>
-      <p id="voiceTranscript">Your spoken words will appear here.</p>
-    </div>
-
-    <div class="voice-response">
-      <h3>ShopAI Response</h3>
-      <p id="voiceResponse">How can I help you today?</p>
-    </div>
-
+  <div class="modal-content">
+    <button class="close-modal" data-close-modal aria-label="Close">×</button>
+    <h2>🎙 Voice Assistant</h2>
+    <p id="voiceStatus">Tap the microphone to speak.</p>
+    <button id="startVoiceBtn" class="primary-btn">🎙 Start Listening</button>
+    <button id="stopVoiceBtn" class="secondary-btn">Stop</button>
+    <p id="voiceTranscript"></p>
+    <p id="voiceResponse"></p>
   </div>
-
 </div>
 
-
-
-<!-- ================= SHOPAI CHAT ================= -->
-
+<!-- SHOPAI -->
 <div id="shopAIPanel" class="shopai-panel hidden">
-
   <div class="shopai-header">
-
-    <div>
-      <h3>🤖 ShopAI</h3>
-      <small>Your smart shop assistant</small>
-    </div>
-
-    <button id="closeShopAI">×</button>
-
+    <strong>🤖 ShopAI – Your Shop Assistant</strong>
+    <button id="closeShopAI" aria-label="Close ShopAI">×</button>
   </div>
-
-
   <div id="shopAIChat" class="shopai-chat">
-
-    <div class="ai-message">
-      Hello! Ask me about your sales, stock, reports or pending credit.
-    </div>
-
+    <p>Hello! I'm ShopAI. Ask me about sales, stock, suppliers or reports.</p>
   </div>
-
-
-  <div class="shopai-suggestions">
-
-    <button data-question="How much did I earn today?">
-      Today's earnings
-    </button>
-
-    <button data-question="Show my low stock products">
-      Low stock
-    </button>
-
-    <button data-question="Show my top selling products">
-      Top products
-    </button>
-
-    <button data-question="How much credit is pending?">
-      Pending credit
-    </button>
-
-  </div>
-
-
-  <form id="shopAIForm" class="shopai-input-area">
-
-    <input id="shopAIInput" type="text"
-           placeholder="Ask ShopAI anything..." required>
-
-    <button type="submit">Send</button>
-
-    <button type="button" id="shopAIVoiceBtn"
-            title="Speak to ShopAI">🎙</button>
-
+  <form id="shopAIForm">
+    <input id="shopAIInput" placeholder="Ask ShopAI..." autocomplete="off">
+    <button type="button" id="shopAIVoiceBtn" aria-label="Voice input">🎙</button>
+    <button type="submit" aria-label="Send">➤</button>
   </form>
-
 </div>
-
-
-<!-- FLOATING SHOPAI BUTTON -->
-
-<button id="shopAIFloatingBtn" class="shopai-floating-btn">
-  🤖 ShopAI
-</button>
-
-
-
-<!-- ================= SCRIPTS ================= -->
+<button id="shopAIFloatingBtn" class="shopai-float">🤖 ShopAI</button>
 
 <script src="script.js"></script>
 <script src="shopai.js"></script>
-
 </body>
 </html>
