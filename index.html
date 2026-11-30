@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#789477">
+  <meta name="description" content="GreenGrocer - Smart Shop Management">
   <title>GreenGrocer | Smart Shop Management</title>
+
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,18 +27,37 @@
   </div>
 
   <div class="auth-card">
+
+    <!-- LOGIN -->
     <form id="loginForm">
       <h2>Welcome Back!</h2>
       <p>Login to your GreenGrocer account</p>
 
       <label for="loginMobile">Mobile Number</label>
-      <input id="loginMobile" type="tel" placeholder="Enter mobile number">
+      <input
+        id="loginMobile"
+        type="tel"
+        placeholder="Enter 10-digit mobile number"
+        maxlength="10"
+        pattern="[6-9][0-9]{9}"
+        inputmode="numeric"
+        autocomplete="tel"
+        required
+      >
 
       <label for="loginPassword">Password</label>
-      <input id="loginPassword" type="password" placeholder="Enter password">
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Enter password"
+        required
+      >
 
       <div class="auth-links">
-        <label><input type="checkbox" id="rememberMe"> Remember me</label>
+        <label>
+          <input type="checkbox" id="rememberMe">
+          Remember me
+        </label>
         <a href="#" id="forgotPasswordLink">Forgot Password?</a>
       </div>
 
@@ -53,44 +74,88 @@
         New to GreenGrocer?
         <a href="#" id="showRegister">Register Now</a>
       </p>
+
       <p id="loginMessage" class="message" role="status"></p>
     </form>
 
+    <!-- REGISTRATION -->
     <form id="registerForm" class="hidden">
       <h2>Create Account</h2>
       <p>Register your shopkeeper account</p>
 
       <label for="registerName">Shopkeeper Name</label>
-      <input id="registerName" type="text" placeholder="Your name" required>
+      <input
+        id="registerName"
+        type="text"
+        placeholder="Your name"
+        required
+      >
 
       <label for="registerMobile">Mobile Number</label>
-      <input id="registerMobile" type="tel" placeholder="Mobile number" required>
+      <input
+        id="registerMobile"
+        type="tel"
+        placeholder="Enter 10-digit mobile number"
+        maxlength="10"
+        pattern="[6-9][0-9]{9}"
+        inputmode="numeric"
+        autocomplete="tel"
+        required
+      >
 
       <label for="registerEmail">Email Address</label>
-      <input id="registerEmail" type="email" placeholder="Email address">
+      <input
+        id="registerEmail"
+        type="email"
+        placeholder="Email address"
+      >
 
       <label for="registerPassword">Password</label>
-      <input id="registerPassword" type="password" placeholder="Create password" required>
+      <input
+        id="registerPassword"
+        type="password"
+        placeholder="Create password"
+        required
+      >
 
       <label for="confirmPassword">Confirm Password</label>
-      <input id="confirmPassword" type="password" placeholder="Confirm password" required>
+      <input
+        id="confirmPassword"
+        type="password"
+        placeholder="Confirm password"
+        required
+      >
 
       <button type="submit" class="primary-btn">Create Account</button>
+
       <p class="auth-switch">
         Already have an account?
         <a href="#" id="showLogin">Login</a>
       </p>
+
       <p id="registerMessage" class="message" role="status"></p>
     </form>
 
+    <!-- FORGOT PASSWORD -->
     <form id="forgotForm" class="hidden">
       <h2>Reset Password</h2>
       <p>Enter your registered email address</p>
-      <input id="forgotEmail" type="email" placeholder="Email address" required>
-      <button type="submit" class="primary-btn">Send Reset Link</button>
+
+      <input
+        id="forgotEmail"
+        type="email"
+        placeholder="Email address"
+        required
+      >
+
+      <button type="submit" class="primary-btn">
+        Send Reset Link
+      </button>
+
       <a href="#" id="backToLogin">Back to Login</a>
       <p id="forgotMessage" class="message" role="status"></p>
     </form>
+
   </div>
 </section>
 
@@ -120,11 +185,13 @@
   </aside>
 
   <main class="main-content">
+
     <header class="topbar">
       <div>
         <h3 id="currentPageTitle">Dashboard</h3>
         <p id="currentDate"></p>
       </div>
+
       <div class="user-info">
         <span id="displayUserName">Shopkeeper</span>
         <span class="user-avatar">👤</span>
@@ -133,6 +200,7 @@
 
     <!-- DASHBOARD -->
     <section id="dashboardPage" class="page active-page">
+
       <div class="page-heading">
         <div>
           <h1>Welcome to GreenGrocer 🌿</h1>
@@ -146,14 +214,17 @@
           <span>Today's Revenue</span>
           <h2 id="dashRevenue">₹0.00</h2>
         </article>
+
         <article class="stat-card">
           <span>Products Sold</span>
           <h2 id="dashQuantity">0 units</h2>
         </article>
+
         <article class="stat-card">
           <span>Transactions</span>
           <h2 id="dashTransactions">0</h2>
         </article>
+
         <article class="stat-card">
           <span>Monthly Revenue</span>
           <h2 id="dashMonthlyRevenue">₹0.00</h2>
@@ -166,7 +237,10 @@
           <table>
             <thead>
               <tr>
-                <th>Product</th><th>Quantity</th><th>Unit</th><th>Revenue</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Revenue</th>
               </tr>
             </thead>
             <tbody id="dashboardProductSales">
@@ -182,16 +256,25 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Product</th><th>Quantity</th><th>Unit</th><th>Total</th><th>Date</th></tr>
+                <tr>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Unit</th>
+                  <th>Total</th>
+                  <th>Date</th>
+                </tr>
               </thead>
               <tbody id="recentSalesBody"></tbody>
             </table>
           </div>
         </div>
+
         <div class="content-card">
           <h3>Low Stock Alerts</h3>
           <div id="dashboardLowStock">No alerts.</div>
-          <button class="secondary-btn" data-open-page="smartStockPage">View Details</button>
+          <button class="secondary-btn" data-open-page="smartStockPage">
+            View Details
+          </button>
         </div>
       </div>
 
@@ -204,138 +287,311 @@
           <button data-open-modal="creditModal">＋ Add Credit</button>
         </div>
       </div>
-      <button id="openVoiceAssistant" class="secondary-btn">🎙 Voice Assist</button>
+
+      <button id="openVoiceAssistant" class="secondary-btn">
+        🎙 Voice Assist
+      </button>
+
     </section>
 
     <!-- SALES -->
     <section id="salesPage" class="page">
+
       <div class="page-heading">
-        <div><h1>Sales Management</h1><p>Record sales and monitor earnings.</p></div>
-        <button class="primary-btn" data-open-modal="saleModal">＋ Add Sale</button>
+        <div>
+          <h1>Sales Management</h1>
+          <p>Record sales and monitor earnings.</p>
+        </div>
+        <button class="primary-btn" data-open-modal="saleModal">
+          ＋ Add Sale
+        </button>
       </div>
+
       <div class="stats-grid">
-        <article class="stat-card"><span>Today's Revenue</span><h2 id="salesTodayRevenue">₹0.00</h2></article>
-        <article class="stat-card"><span>Monthly Revenue</span><h2 id="salesMonthRevenue">₹0.00</h2></article>
+        <article class="stat-card">
+          <span>Today's Revenue</span>
+          <h2 id="salesTodayRevenue">₹0.00</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Monthly Revenue</span>
+          <h2 id="salesMonthRevenue">₹0.00</h2>
+        </article>
       </div>
+
       <div class="content-card">
         <h3>Sales Records</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Product</th><th>Quantity</th><th>Unit</th><th>Unit Price</th><th>Total</th><th>Date</th><th>Time</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Time</th>
               </tr>
             </thead>
             <tbody id="salesTableBody"></tbody>
           </table>
         </div>
       </div>
+
     </section>
 
     <!-- STOCK -->
     <section id="stockPage" class="page">
+
       <div class="page-heading">
-        <div><h1>Stock Management</h1><p>Manage your shop inventory.</p></div>
-        <button class="primary-btn" data-open-modal="stockModal">＋ Add Product</button>
+        <div>
+          <h1>Stock Management</h1>
+          <p>Manage your shop inventory.</p>
+        </div>
+        <button class="primary-btn" data-open-modal="stockModal">
+          ＋ Add Product
+        </button>
       </div>
+
       <div class="stats-grid">
-        <article class="stat-card"><span>Total Products</span><h2 id="totalProducts">0</h2></article>
-        <article class="stat-card"><span>Total Stock Units</span><h2 id="totalStockUnits">0</h2></article>
-        <article class="stat-card"><span>Low Stock Products</span><h2 id="stockLowCount">0</h2></article>
+        <article class="stat-card">
+          <span>Total Products</span>
+          <h2 id="totalProducts">0</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Stock Units</span>
+          <h2 id="totalStockUnits">0</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Low Stock Products</span>
+          <h2 id="stockLowCount">0</h2>
+        </article>
       </div>
+
       <div class="content-card">
         <h3>Available Products</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Product</th><th>Unit</th><th>Quantity</th><th>Purchase Price / Unit</th><th>Selling Price / Unit</th><th>Expiry</th><th>Added On</th>
+                <th>Product</th>
+                <th>Unit</th>
+                <th>Quantity</th>
+                <th>Purchase Price / Unit</th>
+                <th>Selling Price / Unit</th>
+                <th>Expiry</th>
+                <th>Added On</th>
               </tr>
             </thead>
             <tbody id="stockTableBody"></tbody>
           </table>
         </div>
       </div>
+
     </section>
 
     <!-- SMART STOCK -->
     <section id="smartStockPage" class="page">
-      <div class="page-heading"><div><h1>Smart Stock</h1><p>Low stock, expiry and stock predictions.</p></div></div>
-      <div class="stats-grid">
-        <article class="stat-card"><span>Low Stock</span><h2 id="smartLowCount">0</h2></article>
-        <article class="stat-card"><span>Expiring Soon</span><h2 id="smartExpiryCount">0</h2></article>
-        <article class="stat-card"><span>Out of Stock</span><h2 id="smartOutCount">0</h2></article>
+
+      <div class="page-heading">
+        <div>
+          <h1>Smart Stock</h1>
+          <p>Low stock, expiry and stock predictions.</p>
+        </div>
       </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span>Low Stock</span>
+          <h2 id="smartLowCount">0</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Expiring Soon</span>
+          <h2 id="smartExpiryCount">0</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Out of Stock</span>
+          <h2 id="smartOutCount">0</h2>
+        </article>
+      </div>
+
       <div class="content-card">
         <h3>Low Stock Products</h3>
         <div class="table-wrap">
-          <table><thead><tr><th>Product</th><th>Current Stock</th><th>Unit</th><th>Status</th></tr></thead><tbody id="lowStockTableBody"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Current Stock</th>
+                <th>Unit</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockTableBody"></tbody>
+          </table>
         </div>
       </div>
+
       <div class="content-card">
         <h3>Expiry Alerts</h3>
         <div class="table-wrap">
-          <table><thead><tr><th>Product</th><th>Quantity</th><th>Unit</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody id="expiryTableBody"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="expiryTableBody"></tbody>
+          </table>
         </div>
       </div>
+
       <div class="content-card">
         <h3>Stock Forecast</h3>
         <div class="table-wrap">
-          <table><thead><tr><th>Product</th><th>Available</th><th>Unit</th><th>Average Daily Sales</th><th>Estimated Days Left</th></tr></thead><tbody id="stockPredictionBody"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Available</th>
+                <th>Unit</th>
+                <th>Average Daily Sales</th>
+                <th>Estimated Days Left</th>
+              </tr>
+            </thead>
+            <tbody id="stockPredictionBody"></tbody>
+          </table>
         </div>
       </div>
+
     </section>
 
     <!-- SUPPLIER -->
     <section id="supplierPage" class="page">
+
       <div class="page-heading">
-        <div><h1>Supplier Management</h1><p>Record purchases from suppliers.</p></div>
-        <button class="primary-btn" data-open-modal="supplierModal">＋ Add Purchase</button>
+        <div>
+          <h1>Supplier Management</h1>
+          <p>Record purchases from suppliers.</p>
+        </div>
+        <button class="primary-btn" data-open-modal="supplierModal">
+          ＋ Add Purchase
+        </button>
       </div>
+
       <div class="content-card">
         <h3>Supplier Purchase History</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Supplier</th><th>Product</th><th>Quantity</th><th>Unit</th><th>Price / Unit</th><th>Total</th><th>Date</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Price / Unit</th>
+                <th>Total</th>
+                <th>Date</th>
+              </tr>
+            </thead>
             <tbody id="supplierTableBody"></tbody>
           </table>
         </div>
       </div>
+
     </section>
 
     <!-- CREDIT -->
     <section id="creditPage" class="page">
+
       <div class="page-heading">
-        <div><h1>Credit / Udhaar</h1><p>Manage customer credit and payments.</p></div>
-        <button class="primary-btn" data-open-modal="creditModal">＋ Add Credit</button>
+        <div>
+          <h1>Credit / Udhaar</h1>
+          <p>Manage customer credit and payments.</p>
+        </div>
+        <button class="primary-btn" data-open-modal="creditModal">
+          ＋ Add Credit
+        </button>
       </div>
+
       <div class="stats-grid">
-        <article class="stat-card"><span>Pending Amount</span><h2 id="pendingCreditAmount">₹0.00</h2></article>
-        <article class="stat-card"><span>Paid Amount</span><h2 id="paidCreditAmount">₹0.00</h2></article>
-        <article class="stat-card"><span>Total Customers</span><h2 id="creditCustomerCount">0</h2></article>
+        <article class="stat-card">
+          <span>Pending Amount</span>
+          <h2 id="pendingCreditAmount">₹0.00</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Paid Amount</span>
+          <h2 id="paidCreditAmount">₹0.00</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Customers</span>
+          <h2 id="creditCustomerCount">0</h2>
+        </article>
       </div>
+
       <div class="content-card">
         <h3>Pending Credits</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Customer</th><th>Mobile</th><th>Product</th><th>Quantity</th><th>Unit</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
             <tbody id="creditTableBody"></tbody>
           </table>
         </div>
       </div>
+
       <div class="content-card">
         <h3>Payment History</h3>
         <div class="table-wrap">
-          <table><thead><tr><th>Customer</th><th>Amount</th><th>Paid Date</th></tr></thead><tbody id="paidCreditTableBody"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Paid Date</th>
+              </tr>
+            </thead>
+            <tbody id="paidCreditTableBody"></tbody>
+          </table>
         </div>
       </div>
+
     </section>
 
     <!-- REPORTS -->
     <section id="reportsPage" class="page">
-      <div class="page-heading"><div><h1>Reports & Analytics</h1><p>View your shop performance.</p></div></div>
+
+      <div class="page-heading">
+        <div>
+          <h1>Reports & Analytics</h1>
+          <p>View your shop performance.</p>
+        </div>
+      </div>
+
       <div class="content-card">
         <h3>Choose Report Period</h3>
+
         <label for="reportType">Report Type</label>
         <select id="reportType">
           <option value="daily">Daily Report</option>
@@ -343,73 +599,129 @@
           <option value="yearly">Yearly Report</option>
           <option value="all">All-Time Report</option>
         </select>
+
         <div id="dailyFilter">
           <label for="reportDate">Select Date</label>
           <input id="reportDate" type="date">
         </div>
+
         <div id="monthlyFilter">
           <label for="reportMonth">Select Month</label>
           <input id="reportMonth" type="month">
         </div>
+
         <div id="yearlyFilter">
           <label for="reportYear">Select Year</label>
           <input id="reportYear" type="number" min="2000" max="2100">
         </div>
-        <button id="generateReportBtn" class="primary-btn">Generate Report</button>
-        <button id="exportReportBtn" class="secondary-btn">Export CSV</button>
+
+        <button id="generateReportBtn" class="primary-btn">
+          Generate Report
+        </button>
+
+        <button id="exportReportBtn" class="secondary-btn">
+          Export CSV
+        </button>
       </div>
+
       <div class="stats-grid">
-        <article class="stat-card"><span>Total Revenue</span><h2 id="reportRevenue">₹0.00</h2></article>
-        <article class="stat-card"><span>Total Quantity Sold</span><h2 id="reportQuantity">0 units</h2></article>
-        <article class="stat-card"><span>Total Transactions</span><h2 id="reportTransactions">0</h2></article>
+        <article class="stat-card">
+          <span>Total Revenue</span>
+          <h2 id="reportRevenue">₹0.00</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Quantity Sold</span>
+          <h2 id="reportQuantity">0 units</h2>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Transactions</span>
+          <h2 id="reportTransactions">0</h2>
+        </article>
       </div>
+
       <div class="content-card">
         <h3>Product-wise Sales Report</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Product</th><th>Quantity Sold</th><th>Unit</th><th>Total Revenue</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity Sold</th>
+                <th>Unit</th>
+                <th>Total Revenue</th>
+              </tr>
+            </thead>
             <tbody id="reportTableBody"></tbody>
           </table>
         </div>
       </div>
+
       <div class="content-card">
         <h3>Top-Selling Products</h3>
         <div id="topProductsList"></div>
       </div>
+
       <div class="content-card">
         <h3>Sales Overview</h3>
         <canvas id="salesChart"></canvas>
       </div>
+
     </section>
+
   </main>
 </section>
 
 <!-- SALE MODAL -->
 <div id="saleModal" class="modal hidden">
   <div class="modal-content">
+
     <button class="close-modal" data-close-modal aria-label="Close">×</button>
+
     <h2>Record New Sale</h2>
+
     <label for="saleProduct">Product</label>
     <select id="saleProduct"></select>
+
     <label for="saleAvailableStock">Available Stock</label>
     <input id="saleAvailableStock" readonly>
-    <label for="saleQuantity">Quantity</label>
-    <input id="saleQuantity" type="number" min="1" placeholder="Enter quantity">
-    <label for="saleUnitPrice">Selling Price / Unit</label>
+
+    <label for="saleQuantity">Quantity to Sell</label>
+    <input
+      id="saleQuantity"
+      type="number"
+      min="1"
+      step="any"
+      placeholder="Enter quantity"
+    >
+
+    <label for="saleUnitPrice">Selling Price for ONE Unit (₹)</label>
     <input id="saleUnitPrice" readonly>
-    <label for="saleAmount">Total Amount</label>
+
+    <label for="saleAmount">Total Sale Amount (₹)</label>
     <input id="saleAmount" readonly>
+
+    <p class="field-hint">
+      Total = Quantity × Selling Price per Unit
+    </p>
+
     <button id="saveSaleBtn" class="primary-btn">Save Sale</button>
+
   </div>
 </div>
 
 <!-- STOCK MODAL -->
 <div id="stockModal" class="modal hidden">
   <div class="modal-content">
+
     <button class="close-modal" data-close-modal aria-label="Close">×</button>
+
     <h2>Add New Product</h2>
+
     <label for="stockProductName">Product Name</label>
     <input id="stockProductName" placeholder="Example: Oreo">
+
     <label for="stockUnit">Selling Unit</label>
     <select id="stockUnit">
       <option value="packet">Packet</option>
@@ -423,89 +735,200 @@
       <option value="bag">Bag</option>
       <option value="other">Other</option>
     </select>
-    <label for="stockQuantity">Quantity</label>
-    <input id="stockQuantity" type="number" min="0">
-    <label for="stockPurchasePrice">Purchase Price / Unit</label>
-    <input id="stockPurchasePrice" type="number" min="0" step="0.01">
-    <label for="stockSellingPrice">Selling Price / Unit</label>
-    <input id="stockSellingPrice" type="number" min="0" step="0.01">
+
+    <p class="field-hint">
+      Select how you sell this product. Example: Oreo = Packet, Soap = Piece, Rice = Kg.
+    </p>
+
+    <label for="stockQuantity">Opening Stock Quantity</label>
+    <input
+      id="stockQuantity"
+      type="number"
+      min="0"
+      step="any"
+      placeholder="Enter available quantity"
+    >
+
+    <label for="stockPurchasePrice">
+      Purchase Price for ONE Selling Unit (₹)
+    </label>
+    <input
+      id="stockPurchasePrice"
+      type="number"
+      min="0"
+      step="0.01"
+      placeholder="Example: 8.00"
+    >
+
+    <label for="stockSellingPrice">
+      Selling Price for ONE Selling Unit (₹)
+    </label>
+    <input
+      id="stockSellingPrice"
+      type="number"
+      min="0"
+      step="0.01"
+      placeholder="Example: 10.00"
+    >
+
+    <p class="field-hint">
+      Example: If one soap costs ₹35, enter 35 as the selling price per piece.
+    </p>
+
     <label for="stockExpiry">Expiry Date (Optional)</label>
     <input id="stockExpiry" type="date">
+
     <button id="saveStockBtn" class="primary-btn">Save Product</button>
+
   </div>
 </div>
 
 <!-- SUPPLIER MODAL -->
 <div id="supplierModal" class="modal hidden">
   <div class="modal-content">
+
     <button class="close-modal" data-close-modal aria-label="Close">×</button>
+
     <h2>Add Supplier Purchase</h2>
+
     <label for="supplierName">Supplier Name</label>
     <input id="supplierName">
+
     <label for="supplierProduct">Product</label>
     <select id="supplierProduct"></select>
-    <label for="supplierQuantity">Quantity</label>
-    <input id="supplierQuantity" type="number" min="1">
-    <label for="supplierUnitPrice">Purchase Price / Unit</label>
-    <input id="supplierUnitPrice" type="number" min="0" step="0.01">
-    <label for="supplierTotalCost">Total Purchase Cost</label>
+
+    <label for="supplierQuantity">Purchase Quantity</label>
+    <input
+      id="supplierQuantity"
+      type="number"
+      min="1"
+      step="any"
+      placeholder="Enter quantity"
+    >
+
+    <label for="supplierUnitPrice">
+      Purchase Price for ONE Unit (₹)
+    </label>
+    <input
+      id="supplierUnitPrice"
+      type="number"
+      min="0"
+      step="0.01"
+      placeholder="Enter price per unit"
+    >
+
+    <label for="supplierTotalCost">Total Purchase Cost (₹)</label>
     <input id="supplierTotalCost" readonly>
+
+    <p class="field-hint">
+      Total Purchase Cost = Quantity × Purchase Price per Unit
+    </p>
+
     <label for="supplierExpiry">Expiry Date (Optional)</label>
     <input id="supplierExpiry" type="date">
+
     <button id="saveSupplierBtn" class="primary-btn">Save Purchase</button>
+
   </div>
 </div>
 
 <!-- CREDIT MODAL -->
 <div id="creditModal" class="modal hidden">
   <div class="modal-content">
+
     <button class="close-modal" data-close-modal aria-label="Close">×</button>
+
     <h2>Add Customer Credit</h2>
+
     <label for="creditCustomer">Customer Name</label>
-    <input id="creditCustomer">
+    <input id="creditCustomer" placeholder="Enter customer name">
+
     <label for="creditMobile">Mobile Number</label>
-    <input id="creditMobile" type="tel">
+    <input
+      id="creditMobile"
+      type="tel"
+      placeholder="10-digit mobile number"
+      maxlength="10"
+      pattern="[6-9][0-9]{9}"
+      inputmode="numeric"
+    >
+
     <label for="creditProduct">Product</label>
     <select id="creditProduct"></select>
+
     <label for="creditQuantity">Quantity</label>
-    <input id="creditQuantity" type="number" min="1">
-    <label for="creditAmount">Total Amount</label>
+    <input
+      id="creditQuantity"
+      type="number"
+      min="1"
+      step="any"
+      placeholder="Enter quantity"
+    >
+
+    <label for="creditAmount">Total Credit Amount (₹)</label>
     <input id="creditAmount" readonly>
+
+    <p class="field-hint">
+      Total = Quantity × Selling Price per Unit
+    </p>
+
     <button id="saveCreditBtn" class="primary-btn">Save Credit</button>
+
   </div>
 </div>
 
 <!-- VOICE ASSISTANT -->
 <div id="voiceModal" class="modal hidden">
   <div class="modal-content">
+
     <button class="close-modal" data-close-modal aria-label="Close">×</button>
+
     <h2>🎙 Voice Assistant</h2>
     <p id="voiceStatus">Tap the microphone to speak.</p>
-    <button id="startVoiceBtn" class="primary-btn">🎙 Start Listening</button>
+
+    <button id="startVoiceBtn" class="primary-btn">
+      🎙 Start Listening
+    </button>
+
     <button id="stopVoiceBtn" class="secondary-btn">Stop</button>
+
     <p id="voiceTranscript"></p>
     <p id="voiceResponse"></p>
+
   </div>
 </div>
 
 <!-- SHOPAI -->
 <div id="shopAIPanel" class="shopai-panel hidden">
+
   <div class="shopai-header">
     <strong>🤖 ShopAI – Your Shop Assistant</strong>
     <button id="closeShopAI" aria-label="Close ShopAI">×</button>
   </div>
+
   <div id="shopAIChat" class="shopai-chat">
     <p>Hello! I'm ShopAI. Ask me about sales, stock, suppliers or reports.</p>
   </div>
+
   <form id="shopAIForm">
-    <input id="shopAIInput" placeholder="Ask ShopAI..." autocomplete="off">
-    <button type="button" id="shopAIVoiceBtn" aria-label="Voice input">🎙</button>
+    <input
+      id="shopAIInput"
+      placeholder="Ask ShopAI..."
+      autocomplete="off"
+    >
+    <button type="button" id="shopAIVoiceBtn" aria-label="Voice input">
+      🎙
+    </button>
     <button type="submit" aria-label="Send">➤</button>
   </form>
+
 </div>
+
 <button id="shopAIFloatingBtn" class="shopai-float">🤖 ShopAI</button>
 
+<!-- APPLICATION SCRIPTS -->
 <script src="script.js"></script>
 <script src="shopai.js"></script>
+
 </body>
 </html>
