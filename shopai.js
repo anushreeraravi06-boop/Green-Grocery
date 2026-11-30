@@ -5,7 +5,7 @@
   const chat = document.getElementById("shopAIChat");
   const form = document.getElementById("shopAIForm");
   const input = document.getElementById("shopAIInput");
-  const voiceButton = document.getElementById("shopAIVoiceBtn");
+  const voiceButton = document.getElementById("shopAIVoiceBtn"); 
 
   if (!chat || !form || !input) {
     console.error("ShopAI: Required HTML elements are missing.");
