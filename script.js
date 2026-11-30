@@ -1,116 +1,79 @@
 
-/* =========================================
-   GREENGROCER - MAIN JAVASCRIPT
-   Sales | Stock | Credit | Reports | Login
-========================================= */
+/* =====================================================
+   GREENGROCER - COMPLETE APPLICATION
+   Sales | Stock | Smart Stock | Supplier
+   Credit | Reports | Voice Input | ShopAI
+===================================================== */
 
 "use strict";
 
-/* =========================================
-   1. STORAGE AND DATA
-========================================= */
+/* ================= STORAGE ================= */
 
 const STORAGE_KEY = "gg_final_v1";
 const ACCOUNT_KEY = "gg_account_v1";
 
-let db = loadDatabase();
-let currentSalesView = "daily";
-let currentReportMode = "daily";
+let db = {
+  stock: [],
+  sales: [],
+  credits: [],
+  paid: [],
+  suppliers: []
+};
+
 let salesChart = null;
-
-function emptyDatabase() {
-  return {
-    stock: [],
-    sales: [],
-    credits: [],
-    paid: [],
-    suppliers: []
-  };
-}
-
-function loadDatabase() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved) return emptyDatabase();
-
-    return {
-      stock: Array.isArray(saved.stock) ? saved.stock : [],
-      sales: Array.isArray(saved.sales) ? saved.sales : [],
-      credits: Array.isArray(saved.credits) ? saved.credits : [],
-      paid: Array.isArray(saved.paid) ? saved.paid : [],
-      suppliers: Array.isArray(saved.suppliers) ? saved.suppliers : []
-    };
-  } catch (error) {
-    console.error("Could not load shop data:", error);
-    return emptyDatabase();
-  }
-}
 
 function saveDatabase() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
 
-function loadAccount() {
+function loadDatabase() {
   try {
-    return JSON.parse(localStorage.getItem(ACCOUNT_KEY));
-  } catch {
-    return null;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) {
+      db = {
+        stock: saved.stock || [],
+        sales: saved.sales || [],
+        credits: saved.credits || [],
+        paid: saved.paid || [],
+        suppliers: saved.suppliers || []
+      };
+    }
+  } catch (error) {
+    console.error("Database loading error:", error);
   }
 }
 
-function saveAccount(account) {
-  localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
-}
-
 function createId() {
-  return Date.now().toString(36) +
-    Math.random().toString(36).slice(2, 9);
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
-
-
-/* =========================================
-   2. COMMON HELPERS
-========================================= */
 
 function money(value) {
-  return "₹" + Number(value || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+  return "₹" + Number(value || 0).toFixed(2);
 }
 
-function number(value) {
-  return Number(value || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 3
-  });
-}
-
-function localDateKey(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
+function localDateKey(value = new Date()) {
+  const d = new Date(value);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
-function monthKey(date = new Date()) {
-  return localDateKey(date).slice(0, 7);
-}
-
 function dateKey(timestamp) {
-  return localDateKey(new Date(timestamp));
+  return localDateKey(timestamp);
 }
 
 function monthOf(timestamp) {
-  return dateKey(timestamp).slice(0, 7);
+  const d = new Date(timestamp);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function monthKey(value = new Date()) {
+  return monthOf(value);
 }
 
 function formatDate(timestamp) {
-  return new Date(timestamp).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
-  });
+  return new Date(timestamp).toLocaleDateString("en-IN");
 }
 
 function formatTime(timestamp) {
@@ -120,1198 +83,941 @@ function formatTime(timestamp) {
   });
 }
 
-function safeText(value) {
+function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
-    "'": "&#39;"
+    "'": "&#039;"
   })[char]);
 }
 
-function exactProduct(name) {
-  const normalized = String(name || "").trim().toLowerCase();
-  return db.stock.find(
-    product => product.name.trim().toLowerCase() === normalized
-  );
+function numberValue(id) {
+  return Number(document.getElementById(id)?.value || 0);
 }
 
-function getTodaySales() {
-  const today = localDateKey();
-  return db.sales.filter(sale => dateKey(sale.date) === today);
-}
-
-function getMonthSales() {
-  const currentMonth = monthKey();
-  return db.sales.filter(sale => monthOf(sale.date) === currentMonth);
-}
-
-function totalAmount(records) {
-  return records.reduce((sum, record) => sum + Number(record.amount || 0), 0);
-}
-
-function showToast(message, type = "success") {
-  const container = document.getElementById("toastContainer");
-  if (!container) return;
-
-  const toast = document.createElement("div");
-  toast.className = `toast ${type === "success" ? "" : type}`;
-  toast.textContent = message;
-
-  container.appendChild(toast);
-
-  setTimeout(() => {
-    toast.remove();
-  }, 3500);
+function getProduct(id) {
+  return db.stock.find(product => product.id === id);
 }
 
 
-/* =========================================
-   3. PASSWORD HASHING
-   Prototype-only local account storage.
-========================================= */
-
-async function hashPassword(password) {
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error("Secure password hashing is unavailable in this browser.");
-  }
-
-  const data = new TextEncoder().encode(password);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-
-  return Array.from(new Uint8Array(hash))
-    .map(byte => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-
-/* =========================================
-   4. AUTHENTICATION
-========================================= */
+/* ================= AUTHENTICATION ================= */
 
 const authScreen = document.getElementById("authScreen");
 const appScreen = document.getElementById("appScreen");
 
-function showAuthSection(sectionId) {
-  document.querySelectorAll("#authScreen .auth-card").forEach(section => {
-    section.classList.add("hidden");
+function showAuthForm(formId) {
+  ["registerForm", "loginForm", "forgotForm"].forEach(id => {
+    document.getElementById(id)?.classList.toggle("hidden", id !== formId);
   });
-
-  document.getElementById(sectionId)?.classList.remove("hidden");
 }
 
-function openApplication() {
-  const account = loadAccount();
+document.getElementById("showLogin").onclick = event => {
+  event.preventDefault();
+  showAuthForm("loginForm");
+};
 
-  if (!account) {
-    authScreen.classList.remove("hidden");
-    appScreen.classList.add("hidden");
-    showAuthSection("registerSection");
-    return;
+document.getElementById("showRegister").onclick = event => {
+  event.preventDefault();
+  showAuthForm("registerForm");
+};
+
+document.getElementById("showForgot").onclick = event => {
+  event.preventDefault();
+  showAuthForm("forgotForm");
+};
+
+document.getElementById("backToLogin").onclick = event => {
+  event.preventDefault();
+  showAuthForm("loginForm");
+};
+
+async function hashPassword(password) {
+  if (window.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(password);
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(hash))
+      .map(byte => byte.toString(16).padStart(2, "0"))
+      .join("");
   }
 
-  authScreen.classList.add("hidden");
-  appScreen.classList.remove("hidden");
-
-  const name = account.name || "Shopkeeper";
-
-  document.getElementById("sidebarShopName").textContent = name;
-  document.getElementById("welcomeName").textContent = name;
-
-  updateHeaderDate();
-  refreshEverything();
-  showPage("dashboard");
+  return password;
 }
-
-document.getElementById("showLogin").addEventListener("click", () => {
-  showAuthSection("loginSection");
-});
-
-document.getElementById("showRegister").addEventListener("click", () => {
-  showAuthSection("registerSection");
-});
-
-document.getElementById("showForgot").addEventListener("click", () => {
-  showAuthSection("forgotSection");
-});
-
-document.getElementById("backToLogin").addEventListener("click", () => {
-  showAuthSection("loginSection");
-});
-
-
-/* Registration */
 
 document.getElementById("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (loadAccount()) {
-    showToast("An account already exists in this browser. Please login.", "warning");
-    showAuthSection("loginSection");
-    return;
-  }
+  const name = document.getElementById("regName").value.trim();
+  const mobile = document.getElementById("regMobile").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const confirm = document.getElementById("regConfirmPassword").value;
 
-  const name = document.getElementById("registerName").value.trim();
-  const mobile = document.getElementById("registerMobile").value.trim();
-  const password = document.getElementById("registerPassword").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
-
-  if (!name || !/^[0-9]{10}$/.test(mobile)) {
-    showToast("Enter a valid name and 10-digit mobile number.", "error");
+  if (!/^\d{10}$/.test(mobile)) {
+    alert("Enter a valid 10-digit mobile number.");
     return;
   }
 
   if (password.length < 6) {
-    showToast("Password must contain at least 6 characters.", "error");
+    alert("Password must contain at least 6 characters.");
     return;
   }
 
-  if (password !== confirmPassword) {
-    showToast("Passwords do not match.", "error");
+  if (password !== confirm) {
+    alert("Passwords do not match.");
     return;
   }
 
-  try {
-    const passwordHash = await hashPassword(password);
-
-    saveAccount({
-      name,
-      mobile,
-      passwordHash,
-      createdAt: Date.now()
-    });
-
-    db = emptyDatabase();
-    saveDatabase();
-
-    event.target.reset();
-    showToast("Account created successfully!");
-    openApplication();
-
-  } catch (error) {
-    showToast(error.message || "Registration failed.", "error");
+  if (localStorage.getItem(ACCOUNT_KEY)) {
+    alert("An account already exists in this browser. Please log in.");
+    showAuthForm("loginForm");
+    return;
   }
+
+  const account = {
+    name,
+    mobile,
+    password: await hashPassword(password)
+  };
+
+  localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+  openApplication();
 });
-
-
-/* Login - password only */
 
 document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const account = loadAccount();
-  const password = document.getElementById("loginPassword").value;
+  const account = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
 
   if (!account) {
-    showToast("Please register first.", "error");
-    showAuthSection("registerSection");
+    alert("No account found. Please register first.");
+    showAuthForm("registerForm");
     return;
   }
 
-  try {
-    const enteredHash = await hashPassword(password);
+  const password = await hashPassword(
+    document.getElementById("loginPassword").value
+  );
 
-    if (enteredHash !== account.passwordHash) {
-      showToast("Incorrect password. Please try again.", "error");
-      return;
-    }
-
-    event.target.reset();
-    db = loadDatabase();
-
-    showToast("Login successful!");
-    openApplication();
-
-  } catch (error) {
-    showToast(error.message || "Login failed.", "error");
+  if (password !== account.password) {
+    alert("Incorrect password.");
+    return;
   }
+
+  openApplication();
 });
-
-
-/* Forgot password */
 
 document.getElementById("forgotForm").addEventListener("submit", event => {
   event.preventDefault();
 
-  const account = loadAccount();
+  const account = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
   const mobile = document.getElementById("forgotMobile").value.trim();
 
-  if (!account || mobile !== account.mobile) {
-    showToast("This mobile number is not registered.", "error");
+  if (!account || account.mobile !== mobile) {
+    alert("Mobile number does not match the registered account.");
     return;
   }
 
-  showToast(
-    "Mobile matched. Real OTP verification is not connected yet. Password cannot be reset securely in this prototype.",
-    "warning"
+  alert(
+    "Your mobile number is verified locally. Real OTP delivery and secure password reset require a backend and SMS service."
   );
 });
 
+function openApplication() {
+  loadDatabase();
 
-/* Logout */
+  authScreen.classList.add("hidden");
+  appScreen.classList.remove("hidden");
+
+  const account = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
+
+  document.getElementById("shopkeeperName").textContent =
+    account?.name || "Shopkeeper";
+
+  showPage("dashboardPage");
+  refreshEverything();
+}
 
 document.getElementById("logoutBtn").addEventListener("click", () => {
-  if (!confirm("Are you sure you want to logout?")) return;
-
-  appScreen.classList.add("hidden");
-  authScreen.classList.remove("hidden");
-
-  document.getElementById("loginForm").reset();
-  showAuthSection("loginSection");
+  if (confirm("Are you sure you want to logout?")) {
+    appScreen.classList.add("hidden");
+    authScreen.classList.remove("hidden");
+    document.getElementById("loginPassword").value = "";
+    showAuthForm("loginForm");
+  }
 });
 
 
-/* =========================================
-   5. HEADER DATE
-========================================= */
+/* ================= NAVIGATION ================= */
 
-function updateHeaderDate() {
-  const now = new Date();
-
-  document.getElementById("currentDate").textContent =
-    now.toLocaleDateString("en-IN", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
-
-  document.getElementById("headerDate").textContent =
-    now.toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    });
-}
-
-
-/* =========================================
-   6. PAGE NAVIGATION
-========================================= */
-
-const pageNames = {
-  dashboard: "Dashboard",
-  sales: "Sales",
-  stock: "Stock",
-  credit: "Credit / Udhaar",
-  reports: "Reports"
+const pageTitles = {
+  dashboardPage: "Dashboard",
+  salesPage: "Sales",
+  stockPage: "Stock",
+  smartStockPage: "Smart Stock",
+  supplierPage: "Supplier",
+  creditPage: "Credit / Udhaar",
+  reportsPage: "Reports"
 };
 
-function showPage(pageName) {
+function showPage(pageId) {
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active-page");
-    page.classList.add("hidden");
+    page.classList.toggle("active-page", page.id === pageId);
+    page.classList.toggle("hidden", page.id !== pageId);
   });
 
-  const selectedPage = document.getElementById(`${pageName}Page`);
-
-  if (!selectedPage) return;
-
-  selectedPage.classList.remove("hidden");
-  selectedPage.classList.add("active-page");
-
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageName
-    );
+    button.classList.toggle("active", button.dataset.page === pageId);
   });
 
   document.getElementById("pageTitle").textContent =
-    pageNames[pageName] || "GreenGrocer";
+    pageTitles[pageId] || "GreenGrocer";
 
-  if (pageName === "reports") {
-    renderReport();
-    renderSalesChart();
-  }
-
-  if (pageName === "sales") {
-    renderSales();
-  }
-
-  if (pageName === "stock") {
-    renderStock();
-  }
-
-  if (pageName === "credit") {
-    renderCredits();
-  }
+  refreshEverything();
 }
 
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
+document.querySelectorAll(".nav-btn, .quick-actions button, [data-page]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.dataset.page) showPage(button.dataset.page);
+    });
   });
-});
-
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.go);
-  });
-});
 
 
-/* =========================================
-   7. MODAL OPEN AND CLOSE
-========================================= */
+/* ================= MODALS ================= */
 
-document.querySelectorAll("[data-open]").forEach(button => {
-  button.addEventListener("click", () => {
-    const modal = document.getElementById(button.dataset.open);
-    if (modal) modal.classList.remove("hidden");
-
-    updateProductDropdowns();
-  });
-});
-
-document.querySelectorAll("[data-close]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.getElementById(button.dataset.close)?.classList.add("hidden");
-  });
-});
-
-document.querySelectorAll(".modal").forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) {
-      modal.classList.add("hidden");
-    }
-  });
-});
+function openModal(id) {
+  document.getElementById(id)?.classList.remove("hidden");
+}
 
 function closeModal(id) {
   document.getElementById(id)?.classList.add("hidden");
 }
 
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => closeModal(button.dataset.close));
+});
 
-/* =========================================
-   8. PRODUCT DROPDOWNS
-========================================= */
+document.querySelectorAll(".modal").forEach(modal => {
+  modal.addEventListener("click", event => {
+    if (event.target === modal) modal.classList.add("hidden");
+  });
+});
 
-function updateProductDropdowns() {
-  const options = db.stock.map(product => {
-    return `<option value="${safeText(product.id)}">${safeText(product.name)} — Available: ${number(product.qty)}</option>`;
-  }).join("");
+document.getElementById("openSaleModal").onclick = () => {
+  refreshProductOptions();
+  document.getElementById("saleForm").reset();
+  document.getElementById("saleAvailableStock").value = "";
+  document.getElementById("saleUnitPrice").value = "";
+  document.getElementById("saleAmount").value = "";
+  openModal("saleModal");
+};
 
-  ["saleProduct", "creditProduct"].forEach(id => {
+document.getElementById("openStockModal").onclick = () => {
+  document.getElementById("stockForm").reset();
+  openModal("stockModal");
+};
+
+document.getElementById("openSupplierModal").onclick = () => {
+  refreshProductOptions();
+  document.getElementById("supplierForm").reset();
+  document.getElementById("supplierTotalCost").value = "";
+  openModal("supplierModal");
+};
+
+document.getElementById("openCreditModal").onclick = () => {
+  refreshProductOptions();
+  document.getElementById("creditForm").reset();
+  document.getElementById("creditAmount").value = "";
+  openModal("creditModal");
+};
+
+
+/* ================= PRODUCT OPTIONS ================= */
+
+function refreshProductOptions() {
+  const options = db.stock.map(product =>
+    `<option value="${escapeHTML(product.id)}">${escapeHTML(product.name)}</option>`
+  ).join("");
+
+  ["saleProduct", "supplierProduct", "creditProduct"].forEach(id => {
     const select = document.getElementById(id);
     if (!select) return;
 
     const previousValue = select.value;
+    const placeholder = id === "supplierProduct"
+      ? "Select product"
+      : "Choose a product";
 
     select.innerHTML =
-      '<option value="">Choose a product</option>' + options;
+      `<option value="">${placeholder}</option>${options}`;
 
-    if (db.stock.some(product => product.id === previousValue)) {
+    if (db.stock.some(p => p.id === previousValue)) {
       select.value = previousValue;
     }
   });
 }
 
 
-/* =========================================
-   9. ADD STOCK
-========================================= */
+/* ================= STOCK MANAGEMENT ================= */
 
 document.getElementById("stockForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const name = document.getElementById("stockProductName").value.trim();
-  const qty = Number(document.getElementById("stockQuantity").value);
-  const buy = Number(document.getElementById("stockBuyPrice").value);
-  const sell = Number(document.getElementById("stockSellPrice").value);
+  const quantity = numberValue("stockQuantity");
+  const purchasePrice = numberValue("stockPurchasePrice");
+  const sellingPrice = numberValue("stockSellingPrice");
   const expiry = document.getElementById("stockExpiry").value;
 
-  if (!name || !Number.isFinite(qty) || qty <= 0 ||
-      !Number.isFinite(buy) || buy < 0 ||
-      !Number.isFinite(sell) || sell <= 0) {
-    showToast("Please enter valid product details.", "error");
+  if (!name || quantity <= 0 || purchasePrice < 0 || sellingPrice <= 0) {
+    alert("Enter valid product details.");
     return;
   }
 
-  const existing = exactProduct(name);
+  const duplicate = db.stock.some(p =>
+    p.name.toLowerCase() === name.toLowerCase()
+  );
 
-  if (existing) {
-    showToast(
-      "This product already exists. Use Supplier Purchase to add more stock without changing its prices.",
-      "warning"
-    );
+  if (duplicate) {
+    alert("This product already exists. Use Supplier Purchase to add more stock.");
     return;
   }
 
   db.stock.push({
     id: createId(),
     name,
-    qty,
-    buy,
-    sell,
-    expiry: expiry || "",
-    createdAt: Date.now()
+    quantity,
+    purchasePrice,
+    sellingPrice,
+    expiry,
+    createdAt: Date.now(),
+    lowStockLimit: 5
   });
 
   saveDatabase();
-
-  event.target.reset();
   closeModal("stockModal");
-
   refreshEverything();
-  showToast("Product added to stock successfully!");
+
+  alert("Product added successfully!");
 });
 
 
-/* =========================================
-   10. ADD CASH SALE
-========================================= */
+/* ================= SALES ================= */
+
+const saleProduct = document.getElementById("saleProduct");
+
+saleProduct.addEventListener("change", updateSaleCalculation);
+document.getElementById("saleQuantity")
+  .addEventListener("input", updateSaleCalculation);
+
+function updateSaleCalculation() {
+  const product = getProduct(saleProduct.value);
+  const quantity = numberValue("saleQuantity");
+
+  document.getElementById("saleAvailableStock").value =
+    product ? product.quantity : "";
+
+  document.getElementById("saleUnitPrice").value =
+    product ? money(product.sellingPrice) : "";
+
+  document.getElementById("saleAmount").value =
+    product && quantity > 0
+      ? (quantity * product.sellingPrice).toFixed(2)
+      : "";
+}
 
 document.getElementById("saleForm").addEventListener("submit", event => {
   event.preventDefault();
 
-  const productId = document.getElementById("saleProduct").value;
-  const qty = Number(document.getElementById("saleQuantity").value);
-  const amount = Number(document.getElementById("saleAmount").value);
-
-  const product = db.stock.find(item => item.id === productId);
+  const product = getProduct(saleProduct.value);
+  const quantity = numberValue("saleQuantity");
 
   if (!product) {
-    showToast("Product is not available in stock.", "error");
+    alert("Please select a valid product.");
     return;
   }
 
-  if (!Number.isFinite(qty) || qty <= 0 ||
-      !Number.isFinite(amount) || amount <= 0) {
-    showToast("Enter a valid quantity and amount.", "error");
+  if (quantity <= 0) {
+    alert("Enter a valid quantity.");
     return;
   }
 
-  if (qty > product.qty) {
-    showToast(
-      `Insufficient stock. Only ${number(product.qty)} available.`,
-      "error"
-    );
+  if (quantity > product.quantity) {
+    alert(`Only ${product.quantity} units are available.`);
     return;
   }
 
-  const sale = {
+  const total = quantity * product.sellingPrice;
+
+  if (!confirm(
+    `Record ${quantity} units of ${product.name} for ${money(total)}?`
+  )) return;
+
+  product.quantity -= quantity;
+
+  db.sales.push({
     id: createId(),
     productId: product.id,
-    product: product.name,
-    qty,
-    amount,
-    buy: product.buy,
-    sell: product.sell,
-    date: Date.now(),
-    type: "cash"
-  };
-
-  product.qty = Math.max(0, product.qty - qty);
-  db.sales.push(sale);
+    productName: product.name,
+    quantity,
+    unitPrice: product.sellingPrice,
+    amount: total,
+    costPrice: product.purchasePrice,
+    timestamp: Date.now()
+  });
 
   saveDatabase();
-
-  event.target.reset();
   closeModal("saleModal");
-
   refreshEverything();
-  showToast("Sale recorded and stock updated!");
+
+  alert("Sale recorded successfully!");
 });
 
 
-/* =========================================
-   11. ADD CREDIT / UDHAAR
-========================================= */
+/* ================= SUPPLIER PURCHASE ================= */
+
+document.getElementById("supplierProduct")
+  .addEventListener("change", updateSupplierCalculation);
+
+document.getElementById("supplierQuantity")
+  .addEventListener("input", updateSupplierCalculation);
+
+document.getElementById("supplierUnitPrice")
+  .addEventListener("input", updateSupplierCalculation);
+
+function updateSupplierCalculation() {
+  const quantity = numberValue("supplierQuantity");
+  const price = numberValue("supplierUnitPrice");
+
+  document.getElementById("supplierTotalCost").value =
+    quantity > 0 && price >= 0
+      ? (quantity * price).toFixed(2)
+      : "";
+}
+
+document.getElementById("supplierForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const supplier = document.getElementById("supplierName").value.trim();
+  const product = getProduct(document.getElementById("supplierProduct").value);
+  const quantity = numberValue("supplierQuantity");
+  const unitPrice = numberValue("supplierUnitPrice");
+  const expiry = document.getElementById("supplierExpiry").value;
+
+  if (!supplier || !product || quantity <= 0 || unitPrice < 0) {
+    alert("Please enter valid supplier purchase details.");
+    return;
+  }
+
+  const totalCost = quantity * unitPrice;
+
+  if (!confirm(
+    `Add ${quantity} units of ${product.name} from ${supplier} for ${money(totalCost)}?`
+  )) return;
+
+  const oldQuantity = product.quantity;
+  const newQuantity = oldQuantity + quantity;
+
+  product.purchasePrice =
+    newQuantity > 0
+      ? ((oldQuantity * product.purchasePrice) + (quantity * unitPrice)) / newQuantity
+      : unitPrice;
+
+  product.quantity = newQuantity;
+
+  if (expiry) product.expiry = expiry;
+
+  db.suppliers.push({
+    id: createId(),
+    supplier,
+    productId: product.id,
+    productName: product.name,
+    quantity,
+    unitPrice,
+    totalCost,
+    timestamp: Date.now()
+  });
+
+  saveDatabase();
+  closeModal("supplierModal");
+  refreshEverything();
+
+  alert("Supplier purchase saved and stock updated!");
+});
+
+
+/* ================= CREDIT / UDHAR ================= */
+
+document.getElementById("creditProduct")
+  .addEventListener("change", updateCreditCalculation);
+
+document.getElementById("creditQuantity")
+  .addEventListener("input", updateCreditCalculation);
+
+function updateCreditCalculation() {
+  const product = getProduct(document.getElementById("creditProduct").value);
+  const quantity = numberValue("creditQuantity");
+
+  document.getElementById("creditAmount").value =
+    product && quantity > 0
+      ? (quantity * product.sellingPrice).toFixed(2)
+      : "";
+}
 
 document.getElementById("creditForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const customer = document.getElementById("creditCustomer").value.trim();
   const mobile = document.getElementById("creditMobile").value.trim();
-  const productId = document.getElementById("creditProduct").value;
-  const qty = Number(document.getElementById("creditQuantity").value);
-  const amount = Number(document.getElementById("creditAmount").value);
+  const product = getProduct(document.getElementById("creditProduct").value);
+  const quantity = numberValue("creditQuantity");
 
-  const product = db.stock.find(item => item.id === productId);
-
-  if (!customer || !/^[0-9]{10}$/.test(mobile)) {
-    showToast("Enter a valid customer name and mobile number.", "error");
+  if (!customer || !/^\d{10}$/.test(mobile) || !product || quantity <= 0) {
+    alert("Please enter valid customer and product details.");
     return;
   }
 
-  if (!product) {
-    showToast("Product is not available in stock.", "error");
+  if (quantity > product.quantity) {
+    alert(`Only ${product.quantity} units are available.`);
     return;
   }
 
-  if (!Number.isFinite(qty) || qty <= 0 ||
-      !Number.isFinite(amount) || amount <= 0) {
-    showToast("Enter a valid quantity and amount.", "error");
-    return;
-  }
+  const amount = quantity * product.sellingPrice;
 
-  if (qty > product.qty) {
-    showToast(
-      `Insufficient stock. Only ${number(product.qty)} available.`,
-      "error"
-    );
-    return;
-  }
+  if (!confirm(
+    `Record ${customer}'s credit of ${money(amount)}?`
+  )) return;
 
-  const credit = {
+  product.quantity -= quantity;
+
+  db.credits.push({
     id: createId(),
     customer,
     mobile,
     productId: product.id,
-    product: product.name,
-    qty,
+    productName: product.name,
+    quantity,
     amount,
-    buy: product.buy,
-    date: Date.now()
-  };
-
-  product.qty = Math.max(0, product.qty - qty);
-  db.credits.push(credit);
+    timestamp: Date.now()
+  });
 
   saveDatabase();
-
-  event.target.reset();
   closeModal("creditModal");
-
   refreshEverything();
-  showToast("Credit recorded and stock updated!");
+
+  alert("Credit recorded successfully!");
 });
 
 
-/* =========================================
-   12. MARK CREDIT AS PAID
-========================================= */
+/* ================= CREDIT PAYMENT ================= */
 
 function markCreditPaid(id) {
-  const index = db.credits.findIndex(credit => credit.id === id);
-
+  const index = db.credits.findIndex(item => item.id === id);
   if (index === -1) return;
 
   const credit = db.credits[index];
 
-  if (!confirm(`Mark ${credit.customer}'s ${money(credit.amount)} credit as paid?`)) {
-    return;
-  }
-
-  db.credits.splice(index, 1);
+  if (!confirm(
+    `Mark ${credit.customer}'s ${money(credit.amount)} credit as paid?`
+  )) return;
 
   db.paid.push({
     ...credit,
     paidAt: Date.now()
   });
 
-  saveDatabase();
-  refreshEverything();
-
-  showToast("Payment marked as paid!");
-}
-
-function renderCredits() {
-  const pendingBody = document.getElementById("pendingCreditTable");
-  const paidBody = document.getElementById("paidCreditTable");
-
-  if (db.credits.length === 0) {
-    pendingBody.innerHTML =
-      '<tr><td colspan="7" class="empty-cell">No pending credits.</td></tr>';
-  } else {
-    pendingBody.innerHTML = db.credits
-      .slice()
-      .sort((a, b) => b.date - a.date)
-      .map(credit => `
-        <tr>
-          <td>${safeText(credit.customer)}</td>
-          <td>${safeText(credit.mobile)}</td>
-          <td>${safeText(credit.product)}</td>
-          <td>${number(credit.qty)}</td>
-          <td>${money(credit.amount)}</td>
-          <td>${formatDate(credit.date)} ${formatTime(credit.date)}</td>
-          <td>
-            <button class="paid-btn" data-paid-id="${safeText(credit.id)}">
-              ✓ Paid
-            </button>
-          </td>
-        </tr>
-      `).join("");
-  }
-
-  if (db.paid.length === 0) {
-    paidBody.innerHTML =
-      '<tr><td colspan="6" class="empty-cell">No payments recorded yet.</td></tr>';
-  } else {
-    paidBody.innerHTML = db.paid
-      .slice()
-      .sort((a, b) => b.paidAt - a.paidAt)
-      .map(credit => `
-        <tr>
-          <td>${safeText(credit.customer)}</td>
-          <td>${safeText(credit.product)}</td>
-          <td>${money(credit.amount)}</td>
-          <td>${formatDate(credit.date)}</td>
-          <td>${formatDate(credit.paidAt)} ${formatTime(credit.paidAt)}</td>
-          <td><span class="status-badge status-paid">Paid</span></td>
-        </tr>
-      `).join("");
-  }
-
-  document.getElementById("creditPendingTotal").textContent =
-    money(totalAmount(db.credits));
-
-  document.getElementById("creditCustomerCount").textContent =
-    new Set(db.credits.map(item => item.mobile)).size;
-
-  document.getElementById("creditPaidTotal").textContent =
-    money(totalAmount(db.paid));
-}
-
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-paid-id]");
-  if (button) markCreditPaid(button.dataset.paidId);
-});
-
-
-/* =========================================
-   13. SUPPLIER PURCHASE
-========================================= */
-
-document.getElementById("supplierForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const supplierName = document.getElementById("supplierName").value.trim();
-  const productName = document.getElementById("supplierProduct").value.trim();
-  const qty = Number(document.getElementById("supplierQuantity").value);
-  const cost = Number(document.getElementById("supplierCost").value);
-  const expiry = document.getElementById("supplierExpiry").value;
-  const sellingPrice = Number(
-    document.getElementById("supplierSellingPrice").value
-  );
-
-  if (!supplierName || !productName ||
-      !Number.isFinite(qty) || qty <= 0 ||
-      !Number.isFinite(cost) || cost <= 0) {
-    showToast("Please enter valid supplier purchase details.", "error");
-    return;
-  }
-
-  const existing = exactProduct(productName);
-  let product;
-
-  if (existing) {
-    const oldQty = Number(existing.qty);
-    const oldBuy = Number(existing.buy);
-    const newAverageCost =
-      ((oldQty * oldBuy) + cost) / (oldQty + qty);
-
-    existing.qty = oldQty + qty;
-    existing.buy = newAverageCost;
-
-    if (expiry) {
-      existing.expiry = expiry;
-    }
-
-    product = existing;
-
-  } else {
-    if (!Number.isFinite(sellingPrice) || sellingPrice <= 0) {
-      showToast(
-        "Enter a selling price per unit when adding a new product.",
-        "error"
-      );
-      return;
-    }
-
-    product = {
-      id: createId(),
-      name: productName,
-      qty,
-      buy: cost / qty,
-      sell: sellingPrice,
-      expiry: expiry || "",
-      createdAt: Date.now()
-    };
-
-    db.stock.push(product);
-  }
-
-  db.suppliers.push({
-    id: createId(),
-    supplier: supplierName,
-    product: product.name,
-    productId: product.id,
-    qty,
-    cost,
-    date: Date.now()
-  });
+  db.credits.splice(index, 1);
 
   saveDatabase();
-
-  event.target.reset();
-  closeModal("supplierModal");
-
   refreshEverything();
-  showToast("Supplier purchase recorded and stock increased!");
-});
+}
+
+window.markCreditPaid = markCreditPaid;
 
 
-/* =========================================
-   14. RENDER STOCK
-========================================= */
+/* ================= DASHBOARD ================= */
 
-function renderStock(searchTerm = "") {
-  const body = document.getElementById("stockTable");
-  const search = searchTerm.trim().toLowerCase();
+function renderDashboard() {
+  const today = localDateKey();
 
-  const products = db.stock.filter(product =>
-    product.name.toLowerCase().includes(search)
+  const todaySales = db.sales.filter(s =>
+    dateKey(s.timestamp) === today
   );
 
-  if (products.length === 0) {
-    body.innerHTML =
-      '<tr><td colspan="6" class="empty-cell">No products found.</td></tr>';
-  } else {
-    body.innerHTML = products.map(product => {
-      const expired = product.expiry &&
-        product.expiry < localDateKey();
+  const todayRevenue = todaySales.reduce((sum, s) => sum + s.amount, 0);
 
-      const low = product.qty <= 5;
+  const pending = db.credits.reduce((sum, c) => sum + c.amount, 0);
 
-      let status = '<span class="status-badge status-good">In Stock</span>';
+  document.getElementById("todayRevenue").textContent = money(todayRevenue);
+  document.getElementById("todayTransactions").textContent = todaySales.length;
+  document.getElementById("totalProducts").textContent = db.stock.length;
+  document.getElementById("pendingCredit").textContent = money(pending);
 
-      if (expired) {
-        status = '<span class="status-badge status-expired">Expired</span>';
-      } else if (low) {
-        status = '<span class="status-badge status-low">Low Stock</span>';
-      }
+  document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
 
-      return `
+  const recent = [...db.sales]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, 5);
+
+  document.getElementById("recentSalesBody").innerHTML =
+    recent.length
+      ? recent.map(s => `
         <tr>
-          <td><strong>${safeText(product.name)}</strong></td>
-          <td>${number(product.qty)}</td>
-          <td>${money(product.buy)}</td>
-          <td>${money(product.sell)}</td>
-          <td>${product.expiry ? formatDate(new Date(product.expiry + "T00:00:00").getTime()) : "—"}</td>
-          <td>${status}</td>
+          <td>${escapeHTML(s.productName)}</td>
+          <td>${s.quantity}</td>
+          <td>${money(s.amount)}</td>
+          <td>${formatDate(s.timestamp)} ${formatTime(s.timestamp)}</td>
         </tr>
-      `;
-    }).join("");
-  }
+      `).join("")
+      : `<tr><td colspan="4">No sales recorded yet.</td></tr>`;
+}
 
+
+/* ================= SALES TABLE ================= */
+
+function renderSales() {
+  const today = localDateKey();
+  const month = monthKey();
+
+  const todaySales = db.sales.filter(s => dateKey(s.timestamp) === today);
+  const monthSales = db.sales.filter(s => monthOf(s.timestamp) === month);
+
+  document.getElementById("salesTodayRevenue").textContent =
+    money(todaySales.reduce((sum, s) => sum + s.amount, 0));
+
+  document.getElementById("salesMonthRevenue").textContent =
+    money(monthSales.reduce((sum, s) => sum + s.amount, 0));
+
+  const rows = [...db.sales].sort((a, b) => b.timestamp - a.timestamp);
+
+  document.getElementById("salesTableBody").innerHTML =
+    rows.length
+      ? rows.map(s => `
+        <tr>
+          <td>${escapeHTML(s.productName)}</td>
+          <td>${s.quantity}</td>
+          <td>${money(s.unitPrice)}</td>
+          <td>${money(s.amount)}</td>
+          <td>${formatDate(s.timestamp)}</td>
+          <td>${formatTime(s.timestamp)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="6">No sales available.</td></tr>`;
+}
+
+
+/* ================= STOCK TABLE ================= */
+
+function renderStock() {
   document.getElementById("stockProductCount").textContent = db.stock.length;
 
   document.getElementById("totalStockUnits").textContent =
-    number(db.stock.reduce((sum, product) => sum + Number(product.qty), 0));
+    db.stock.reduce((sum, p) => sum + p.quantity, 0);
 
   document.getElementById("lowStockCount").textContent =
-    db.stock.filter(product => product.qty <= 5).length;
+    db.stock.filter(p => p.quantity <= p.lowStockLimit).length;
 
-  document.getElementById("expiryCount").textContent =
-    db.stock.filter(product =>
-      product.expiry && product.expiry <= localDateKey()
-    ).length;
-
-  renderStockAlerts();
-  renderStockPrediction();
-  updateProductDropdowns();
-}
-
-document.getElementById("stockSearch").addEventListener("input", event => {
-  renderStock(event.target.value);
-});
-
-
-/* =========================================
-   15. STOCK ALERTS
-========================================= */
-
-function renderStockAlerts() {
-  const container = document.getElementById("dashboardStockAlerts");
-  const alerts = [];
-
-  db.stock.forEach(product => {
-    if (product.expiry && product.expiry <= localDateKey()) {
-      alerts.push({
-        message: `${product.name} has expired or expires today.`,
-        type: "expiry-alert"
-      });
-    } else if (product.qty <= 5) {
-      alerts.push({
-        message: `${product.name}: only ${number(product.qty)} units left.`,
-        type: ""
-      });
-    }
-  });
-
-  if (alerts.length === 0) {
-    container.innerHTML =
-      '<p class="empty-message">No stock alerts available.</p>';
-    return;
-  }
-
-  container.innerHTML = alerts.map(alert => `
-    <div class="alert-item ${alert.type}">
-      ⚠ ${safeText(alert.message)}
-    </div>
-  `).join("");
+  document.getElementById("stockTableBody").innerHTML =
+    db.stock.length
+      ? db.stock.map(p => `
+        <tr>
+          <td>${escapeHTML(p.name)}</td>
+          <td>${p.quantity}</td>
+          <td>${money(p.purchasePrice)}</td>
+          <td>${money(p.sellingPrice)}</td>
+          <td>${p.expiry ? escapeHTML(p.expiry) : "Not specified"}</td>
+          <td>${formatDate(p.createdAt)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="6">No products added yet.</td></tr>`;
 }
 
 
-/* =========================================
-   16. STOCK PREDICTION
-========================================= */
+/* ================= SMART STOCK ================= */
 
-function renderStockPrediction() {
-  const container = document.getElementById("stockPrediction");
-
-  if (db.sales.length === 0) {
-    container.innerHTML = `
-      <p class="empty-message">
-        Not enough sales history to predict stock requirements.
-        Record sales first.
-      </p>
-    `;
-    return;
-  }
-
-  const now = Date.now();
-  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
-
-  const recentSales = db.sales.filter(sale =>
-    sale.date >= sevenDaysAgo && sale.date <= now
+function renderSmartStock() {
+  const low = db.stock.filter(p =>
+    p.quantity > 0 && p.quantity <= p.lowStockLimit
   );
 
-  if (recentSales.length === 0) {
-    container.innerHTML = `
-      <p class="empty-message">
-        No sales recorded in the last seven days.
-        More recent data is needed for a prediction.
-      </p>
-    `;
-    return;
-  }
+  const out = db.stock.filter(p => p.quantity <= 0);
 
-  const totals = {};
+  const today = localDateKey();
 
-  recentSales.forEach(sale => {
-    totals[sale.productId] =
-      (totals[sale.productId] || 0) + Number(sale.qty);
+  const expiring = db.stock.filter(p => {
+    if (!p.expiry) return false;
+    return p.expiry <= today || p.expiry <=
+      new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   });
 
-  const items = Object.entries(totals)
-    .map(([productId, qty]) => {
-      const product = db.stock.find(item => item.id === productId);
+  document.getElementById("smartLowStock").textContent = low.length;
+  document.getElementById("smartExpiryCount").textContent = expiring.length;
+  document.getElementById("outOfStockCount").textContent = out.length;
 
-      if (!product) return null;
+  document.getElementById("lowStockTableBody").innerHTML =
+    low.length
+      ? low.map(p => `
+        <tr>
+          <td>${escapeHTML(p.name)}</td>
+          <td>${p.quantity}</td>
+          <td>Consider restocking</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="3">No low-stock alerts.</td></tr>`;
 
-      const dailyAverage = qty / 7;
-      const daysRemaining = dailyAverage > 0
-        ? product.qty / dailyAverage
-        : Infinity;
+  document.getElementById("expiryTableBody").innerHTML =
+    expiring.length
+      ? expiring.map(p => `
+        <tr>
+          <td>${escapeHTML(p.name)}</td>
+          <td>${p.quantity}</td>
+          <td>${escapeHTML(p.expiry)}</td>
+          <td>${p.expiry < today ? "Expired" : "Expiring soon"}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="4">No expiry alerts.</td></tr>`;
 
-      return {
-        name: product.name,
-        qty: product.qty,
-        dailyAverage,
-        daysRemaining
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.daysRemaining - b.daysRemaining);
+  const predictions = db.stock.map(p => {
+    const recentSales = db.sales.filter(s =>
+      s.productId === p.id &&
+      s.timestamp >= Date.now() - 7 * 86400000
+    );
 
-  if (items.length === 0) {
-    container.innerHTML =
-      '<p class="empty-message">No matching stock data available.</p>';
-    return;
-  }
+    const sold = recentSales.reduce((sum, s) => sum + s.quantity, 0);
+    const average = sold / 7;
+    const daysLeft = average > 0 ? Math.floor(p.quantity / average) : null;
 
-  container.innerHTML = items.map(item => `
-    <div class="prediction-item">
-      <span>
-        <strong>${safeText(item.name)}</strong><br>
-        <small>
-          Average sales: ${number(item.dailyAverage)} units/day
-        </small>
-      </span>
-      <strong>
-        ${Number.isFinite(item.daysRemaining)
-          ? `${item.daysRemaining.toFixed(1)} days left`
-          : "No recent demand"}
-      </strong>
-    </div>
-  `).join("");
+    let prediction = "No recent sales data";
+    if (average > 0 && daysLeft <= 7) prediction = "Restock soon";
+    else if (average > 0) prediction = `Estimated ${daysLeft} days of stock`;
+
+    return `
+      <tr>
+        <td>${escapeHTML(p.name)}</td>
+        <td>${p.quantity}</td>
+        <td>${sold}</td>
+        <td>${prediction}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("stockPredictionBody").innerHTML =
+    predictions.length
+      ? predictions.join("")
+      : `<tr><td colspan="4">Not enough sales data yet.</td></tr>`;
 }
 
 
-/* =========================================
-   17. RENDER SUPPLIER PURCHASES
-========================================= */
+/* ================= SUPPLIER TABLE ================= */
 
 function renderSuppliers() {
-  const body = document.getElementById("supplierTable");
+  const rows = [...db.suppliers].sort((a, b) => b.timestamp - a.timestamp);
 
-  if (db.suppliers.length === 0) {
-    body.innerHTML =
-      '<tr><td colspan="5" class="empty-cell">No supplier purchases recorded.</td></tr>';
-    return;
-  }
-
-  body.innerHTML = db.suppliers
-    .slice()
-    .sort((a, b) => b.date - a.date)
-    .map(item => `
-      <tr>
-        <td>${safeText(item.supplier)}</td>
-        <td>${safeText(item.product)}</td>
-        <td>${number(item.qty)}</td>
-        <td>${money(item.cost)}</td>
-        <td>${formatDate(item.date)} ${formatTime(item.date)}</td>
-      </tr>
-    `).join("");
+  document.getElementById("supplierTableBody").innerHTML =
+    rows.length
+      ? rows.map(s => `
+        <tr>
+          <td>${escapeHTML(s.supplier)}</td>
+          <td>${escapeHTML(s.productName)}</td>
+          <td>${s.quantity}</td>
+          <td>${money(s.totalCost)}</td>
+          <td>${formatDate(s.timestamp)} ${formatTime(s.timestamp)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="5">No supplier purchases recorded.</td></tr>`;
 }
 
 
-/* =========================================
-   18. RENDER SALES
-========================================= */
+/* ================= CREDIT TABLE ================= */
 
-function getSalesForView() {
-  if (currentSalesView === "daily") {
-    return getTodaySales();
-  }
+function renderCredits() {
+  const pending = db.credits.reduce((sum, c) => sum + c.amount, 0);
+  const paid = db.paid.reduce((sum, c) => sum + c.amount, 0);
 
-  if (currentSalesView === "monthly") {
-    return getMonthSales();
-  }
+  document.getElementById("creditPendingAmount").textContent = money(pending);
+  document.getElementById("creditPaidAmount").textContent = money(paid);
 
-  return db.sales;
+  document.getElementById("creditTableBody").innerHTML =
+    db.credits.length
+      ? db.credits.map(c => `
+        <tr>
+          <td>${escapeHTML(c.customer)}</td>
+          <td>${escapeHTML(c.mobile)}</td>
+          <td>${escapeHTML(c.productName)}</td>
+          <td>${c.quantity}</td>
+          <td>${money(c.amount)}</td>
+          <td>${formatDate(c.timestamp)} ${formatTime(c.timestamp)}</td>
+          <td>
+            <button class="primary-btn"
+              onclick="markCreditPaid('${c.id}')">
+              Mark Paid
+            </button>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="7">No pending credits.</td></tr>`;
+
+  document.getElementById("paidCreditTableBody").innerHTML =
+    db.paid.length
+      ? [...db.paid].sort((a, b) => b.paidAt - a.paidAt).map(c => `
+        <tr>
+          <td>${escapeHTML(c.customer)}</td>
+          <td>${escapeHTML(c.productName)}</td>
+          <td>${money(c.amount)}</td>
+          <td>${formatDate(c.paidAt)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="4">No paid records.</td></tr>`;
 }
 
-function renderSales() {
-  const records = getSalesForView()
-    .slice()
-    .sort((a, b) => b.date - a.date);
 
-  const body = document.getElementById("salesTable");
+/* ================= REPORTS ================= */
 
-  if (records.length === 0) {
-    body.innerHTML =
-      '<tr><td colspan="5" class="empty-cell">No sales recorded for this view.</td></tr>';
-  } else {
-    body.innerHTML = records.map(sale => `
-      <tr>
-        <td>${safeText(sale.product)}</td>
-        <td>${number(sale.qty)}</td>
-        <td>${money(sale.amount)}</td>
-        <td>${formatDate(sale.date)}</td>
-        <td>${formatTime(sale.date)}</td>
-      </tr>
-    `).join("");
-  }
-
-  document.getElementById("salesTableTotal").textContent =
-    money(totalAmount(records));
-
-  document.getElementById("salesTodayRevenue").textContent =
-    money(totalAmount(getTodaySales()));
-
-  document.getElementById("salesTodayCount").textContent =
-    getTodaySales().length;
-
-  document.getElementById("salesMonthRevenue").textContent =
-    money(totalAmount(getMonthSales()));
-}
-
-document.querySelectorAll("[data-sales-view]").forEach(button => {
-  button.addEventListener("click", () => {
-    currentSalesView = button.dataset.salesView;
-
-    document.querySelectorAll("[data-sales-view]").forEach(tab => {
-      tab.classList.toggle("active", tab === button);
-    });
-
-    renderSales();
-  });
-});
-
-
-/* =========================================
-   19. REPORT GENERATION
-========================================= */
-
-function groupSales(records) {
+function groupSales(sales) {
   const groups = {};
 
-  records.forEach(sale => {
-    const key = sale.productId || sale.product;
-
-    if (!groups[key]) {
-      groups[key] = {
-        product: sale.product,
-        qty: 0,
-        amount: 0,
-        profit: 0
+  sales.forEach(s => {
+    if (!groups[s.productId]) {
+      groups[s.productId] = {
+        name: s.productName,
+        quantity: 0,
+        revenue: 0
       };
     }
 
-    groups[key].qty += Number(sale.qty);
-    groups[key].amount += Number(sale.amount);
-
-    groups[key].profit +=
-      Number(sale.amount) - (Number(sale.buy) * Number(sale.qty));
+    groups[s.productId].quantity += s.quantity;
+    groups[s.productId].revenue += s.amount;
   });
 
-  return Object.values(groups).sort((a, b) => b.qty - a.qty);
+  return Object.values(groups).sort((a, b) => b.revenue - a.revenue);
+}
+
+function getFilteredSales() {
+  const type = document.getElementById("reportType").value;
+  const date = document.getElementById("reportDate").value;
+  const month = document.getElementById("reportMonth").value;
+  const year = document.getElementById("reportYear").value;
+
+  return db.sales.filter(s => {
+    const d = new Date(s.timestamp);
+
+    if (type === "daily") return dateKey(s.timestamp) === (date || localDateKey());
+    if (type === "monthly") return monthOf(s.timestamp) === (month || monthKey());
+    if (type === "yearly") return d.getFullYear() === Number(year || d.getFullYear());
+    return true;
+  });
 }
 
 function renderReport() {
-  let records = [];
+  const type = document.getElementById("reportType").value;
 
-  if (currentReportMode === "daily") {
-    const selectedDate =
-      document.getElementById("reportDate").value || localDateKey();
+  document.getElementById("dailyFilter").classList.toggle("hidden", type !== "daily");
+  document.getElementById("monthlyFilter").classList.toggle("hidden", type !== "monthly");
+  document.getElementById("yearlyFilter").classList.toggle("hidden", type !== "yearly");
 
-    records = db.sales.filter(sale =>
-      dateKey(sale.date) === selectedDate
-    );
+  const sales = getFilteredSales();
+  const groups = groupSales(sales);
 
-    document.getElementById("reportHeading").textContent =
-      `Sales Report — ${selectedDate}`;
-
-  } else {
-    const selectedMonth =
-      document.getElementById("reportMonth").value || monthKey();
-
-    records = db.sales.filter(sale =>
-      monthOf(sale.date) === selectedMonth
-    );
-
-    document.getElementById("reportHeading").textContent =
-      `Monthly Sales Report — ${selectedMonth}`;
-  }
-
-  const groups = groupSales(records);
-
-  const revenue = totalAmount(records);
-  const transactions = records.length;
-  const productsSold = records.reduce(
-    (sum, sale) => sum + Number(sale.qty), 0
-  );
-
-  const profit = groups.reduce(
-    (sum, group) => sum + group.profit, 0
-  );
+  const revenue = sales.reduce((sum, s) => sum + s.amount, 0);
+  const quantity = sales.reduce((sum, s) => sum + s.quantity, 0);
 
   document.getElementById("reportRevenue").textContent = money(revenue);
-  document.getElementById("reportTransactions").textContent = transactions;
-  document.getElementById("reportProductsSold").textContent = number(productsSold);
-  document.getElementById("reportProfit").textContent = money(profit);
-  document.getElementById("reportTableTotal").textContent = money(revenue);
+  document.getElementById("reportTransactions").textContent = sales.length;
+  document.getElementById("reportQuantity").textContent = quantity;
 
-  const body = document.getElementById("reportProductTable");
+  document.getElementById("reportTableBody").innerHTML =
+    groups.length
+      ? groups.map(g => `
+        <tr>
+          <td>${escapeHTML(g.name)}</td>
+          <td>${g.quantity}</td>
+          <td>${money(g.revenue)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="3">No sales found for this period.</td></tr>`;
 
-  if (groups.length === 0) {
-    body.innerHTML =
-      '<tr><td colspan="3" class="empty-cell">No sales found for this period.</td></tr>';
-  } else {
-    body.innerHTML = groups.map(group => `
-      <tr>
-        <td><strong>${safeText(group.product)}</strong></td>
-        <td>${number(group.qty)}</td>
-        <td>${money(group.amount)}</td>
-      </tr>
-    `).join("");
-  }
+  document.getElementById("topProductsList").innerHTML =
+    groups.length
+      ? groups.slice(0, 5).map((g, index) => `
+        <p style="padding:10px 0;border-bottom:1px solid #eee">
+          ${index + 1}. <strong>${escapeHTML(g.name)}</strong>
+          — ${g.quantity} sold — ${money(g.revenue)}
+        </p>
+      `).join("")
+      : "No sales data available yet.";
 
-  renderTopProducts(groups);
+  renderSalesChart(groups);
 }
 
-function renderTopProducts(groups) {
-  const container = document.getElementById("topProductsList");
+function renderSalesChart(groups) {
+  const canvas = document.getElementById("salesChart");
+  if (!canvas || typeof Chart === "undefined") return;
 
-  if (groups.length === 0) {
-    container.innerHTML =
-      '<p class="empty-message">Sales data will appear here.</p>';
-    return;
-  }
+  if (salesChart) salesChart.destroy();
 
-  container.innerHTML = groups.slice(0, 5).map((group, index) => `
-    <div class="top-product-item">
-      <div class="top-product-rank">${index + 1}</div>
-
-      <div class="top-product-info">
-        <strong>${safeText(group.product)}</strong>
-        <small>${number(group.qty)} units sold</small>
-      </div>
-
-      <div class="top-product-value">
-        ${money(group.amount)}
-      </div>
-    </div>
-  `).join("");
+  salesChart = new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels: groups.map(g => g.name),
+      datasets: [{
+        label: "Sales Revenue",
+        data: groups.map(g => g.revenue),
+        backgroundColor: "#789477",
+        borderRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
 }
 
-
-/* Report date and month controls */
+document.getElementById("reportType").addEventListener("change", renderReport);
+document.getElementById("generateReportBtn").addEventListener("click", renderReport);
 
 document.getElementById("reportDate").value = localDateKey();
 document.getElementById("reportMonth").value = monthKey();
-
-document.getElementById("dateReportBtn").addEventListener("click", () => {
-  currentReportMode = "daily";
-  renderReport();
-});
-
-document.getElementById("monthReportBtn").addEventListener("click", () => {
-  currentReportMode = "monthly";
-  renderReport();
-});
-
-
-/* =========================================
-   20. EXPORT REPORT TO CSV
-========================================= */
+document.getElementById("reportYear").value = new Date().getFullYear();
 
 document.getElementById("exportReportBtn").addEventListener("click", () => {
-  let records = [];
+  const sales = getFilteredSales();
 
-  if (currentReportMode === "daily") {
-    const selectedDate =
-      document.getElementById("reportDate").value || localDateKey();
-
-    records = db.sales.filter(sale =>
-      dateKey(sale.date) === selectedDate
-    );
-  } else {
-    const selectedMonth =
-      document.getElementById("reportMonth").value || monthKey();
-
-    records = db.sales.filter(sale =>
-      monthOf(sale.date) === selectedMonth
-    );
-  }
-
-  if (records.length === 0) {
-    showToast("No report data available to export.", "warning");
+  if (!sales.length) {
+    alert("No records to export.");
     return;
   }
 
-  const groups = groupSales(records);
-
   const rows = [
-    ["Product", "Quantity Sold", "Amount Earned"],
-    ...groups.map(group => [
-      group.product,
-      group.qty,
-      group.amount.toFixed(2)
-    ]),
-    [],
-    ["Total Revenue", "", totalAmount(records).toFixed(2)],
-    ["Transactions", records.length, ""]
+    ["Product", "Quantity", "Unit Price", "Total Amount", "Date", "Time"],
+    ...sales.map(s => [
+      s.productName,
+      s.quantity,
+      s.unitPrice,
+      s.amount,
+      formatDate(s.timestamp),
+      formatTime(s.timestamp)
+    ])
   ];
 
   const csv = rows.map(row =>
     row.map(value =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`
+      `"${String(value).replace(/"/g, '""')}"`
     ).join(",")
   ).join("\n");
 
@@ -1323,155 +1029,270 @@ document.getElementById("exportReportBtn").addEventListener("click", () => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = `GreenGrocer-Report-${Date.now()}.csv`;
-
-  document.body.appendChild(link);
+  link.download = "GreenGrocer-Report.csv";
   link.click();
-  link.remove();
 
   URL.revokeObjectURL(url);
-
-  showToast("Report downloaded successfully!");
 });
 
 
-/* =========================================
-   21. SALES CHART
-========================================= */
+/* ================= VOICE INPUT ================= */
 
-function renderSalesChart() {
-  const canvas = document.getElementById("salesChart");
-  if (!canvas || typeof Chart === "undefined") return;
+/*
+  Microphone buttons are added beside the form fields.
+  Speech recognition requires a supported browser and
+  microphone permission. Chrome on HTTPS is recommended.
+*/
 
-  const labels = [];
-  const values = [];
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date();
-    date.setDate(date.getDate() - i);
+function addVoiceButton(inputId, label) {
+  const input = document.getElementById(inputId);
+  if (!input || input.dataset.voiceAdded) return;
 
-    const key = localDateKey(date);
+  input.dataset.voiceAdded = "true";
 
-    const daySales = db.sales.filter(sale =>
-      dateKey(sale.date) === key
-    );
+  const wrapper = document.createElement("div");
+  wrapper.style.display = "flex";
+  wrapper.style.alignItems = "center";
+  wrapper.style.gap = "7px";
 
-    labels.push(
-      date.toLocaleDateString("en-IN", { weekday: "short" })
-    );
+  input.parentNode.insertBefore(wrapper, input);
+  wrapper.appendChild(input);
 
-    values.push(totalAmount(daySales));
+  const button = document.createElement("button");
+  button.type = "button";
+  button.innerHTML = "🎙";
+  button.title = `Speak ${label}`;
+  button.setAttribute("aria-label", `Speak ${label}`);
+
+  button.style.cssText = `
+    flex: 0 0 45px;
+    height: 43px;
+    margin-top: -10px;
+    margin-bottom: 7px;
+    border-radius: 9px;
+    background: #f4dfe3;
+    color: #76545d;
+    font-size: 19px;
+  `;
+
+  wrapper.appendChild(button);
+
+  button.addEventListener("click", () => startFieldVoice(input, button, label));
+}
+
+function startFieldVoice(input, button, label) {
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser. Please use Chrome.");
+    return;
   }
 
-  if (salesChart) {
-    salesChart.destroy();
-  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
-  salesChart = new Chart(canvas, {
-    type: "bar",
-    data: {
-      labels,
-      datasets: [{
-        label: "Revenue",
-        data: values,
-        backgroundColor: "#91aa8c",
-        borderRadius: 7,
-        maxBarThickness: 45
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: {
-            callback: value => "₹" + value
-          }
-        }
+  button.innerHTML = "🔴";
+  button.disabled = true;
+
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript.trim();
+
+    if (input.tagName === "SELECT") {
+      const match = [...input.options].find(option =>
+        option.text.toLowerCase().trim() === spoken.toLowerCase()
+      );
+
+      if (match) {
+        input.value = match.value;
+      } else {
+        alert(`I heard "${spoken}", but could not find that product. Please select it from the list.`);
       }
+    } else {
+      const isNumeric = input.type === "number" || input.type === "tel";
+      const cleaned = isNumeric
+        ? spoken.replace(/[^\d.]/g, "")
+        : spoken;
+
+      input.value = cleaned;
     }
-  });
+
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  recognition.onerror = event => {
+    console.error("Voice error:", event.error);
+    alert("Could not recognise your voice. Please try again.");
+  };
+
+  recognition.onend = () => {
+    button.innerHTML = "🎙";
+    button.disabled = false;
+  };
+
+  recognition.start();
 }
 
+/* Sales */
+addVoiceButton("saleProduct", "product");
+addVoiceButton("saleQuantity", "quantity");
 
-/* =========================================
-   22. DASHBOARD
-========================================= */
+/* Stock */
+addVoiceButton("stockProductName", "product name");
+addVoiceButton("stockQuantity", "quantity");
+addVoiceButton("stockPurchasePrice", "purchase price");
+addVoiceButton("stockSellingPrice", "selling price");
 
-function renderDashboard() {
-  const todaySales = getTodaySales();
+/* Supplier */
+addVoiceButton("supplierName", "supplier name");
+addVoiceButton("supplierProduct", "product");
+addVoiceButton("supplierQuantity", "quantity");
+addVoiceButton("supplierUnitPrice", "purchase price");
 
-  document.getElementById("todayRevenue").textContent =
-    money(totalAmount(todaySales));
+/* Credit */
+addVoiceButton("creditCustomer", "customer name");
+addVoiceButton("creditMobile", "mobile number");
+addVoiceButton("creditProduct", "product");
+addVoiceButton("creditQuantity", "quantity");
 
-  document.getElementById("totalProducts").textContent =
-    db.stock.length;
 
-  document.getElementById("pendingCredit").textContent =
-    money(totalAmount(db.credits));
+/* ================= VOICE ASSISTANT ================= */
 
-  document.getElementById("todayTransactions").textContent =
-    todaySales.length;
+let mainRecognition = null;
 
-  const recent = db.sales
-    .slice()
-    .sort((a, b) => b.date - a.date)
-    .slice(0, 5);
+function openVoiceAssistant() {
+  openModal("voiceModal");
+}
 
-  const body = document.getElementById("recentSalesTable");
+document.getElementById("dashboardVoiceBtn").onclick = openVoiceAssistant;
+document.getElementById("openVoiceAssistant").onclick = openVoiceAssistant;
 
-  if (recent.length === 0) {
-    body.innerHTML =
-      '<tr><td colspan="4" class="empty-cell">No sales recorded yet.</td></tr>';
-  } else {
-    body.innerHTML = recent.map(sale => `
-      <tr>
-        <td>${safeText(sale.product)}</td>
-        <td>${number(sale.qty)}</td>
-        <td>${money(sale.amount)}</td>
-        <td>${formatTime(sale.date)}</td>
-      </tr>
-    `).join("");
+document.getElementById("startVoiceBtn").addEventListener("click", () => {
+  if (!SpeechRecognition) {
+    alert("Please use Chrome for voice recognition.");
+    return;
   }
-}
+
+  if (mainRecognition) {
+    try { mainRecognition.stop(); } catch (e) {}
+  }
+
+  mainRecognition = new SpeechRecognition();
+  mainRecognition.lang = "en-IN";
+  mainRecognition.interimResults = false;
+
+  document.getElementById("voiceStatus").textContent = "Listening...";
+
+  mainRecognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+
+    document.getElementById("voiceTranscript").textContent = spoken;
+    document.getElementById("voiceStatus").textContent = "Voice received";
+
+    if (typeof window.shopAIReply === "function") {
+      window.shopAIReply(spoken);
+    } else {
+      document.getElementById("voiceResponse").textContent =
+        "Your request was received. You can also ask questions in the ShopAI chat.";
+    }
+  };
+
+  mainRecognition.onerror = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Voice recognition error. Try again.";
+  };
+
+  mainRecognition.onend = () => {
+    document.getElementById("voiceStatus").textContent = "Ready to listen";
+  };
+
+  mainRecognition.start();
+});
+
+document.getElementById("stopVoiceBtn").addEventListener("click", () => {
+  if (mainRecognition) mainRecognition.stop();
+});
 
 
-/* =========================================
-   23. REFRESH ALL DATA
-========================================= */
+/* ================= SHOPAI PANEL ================= */
+
+document.getElementById("shopAIFloatingBtn").onclick = () => {
+  document.getElementById("shopAIPanel").classList.toggle("hidden");
+};
+
+document.getElementById("closeShopAI").onclick = () => {
+  document.getElementById("shopAIPanel").classList.add("hidden");
+};
+
+document.querySelectorAll(".shopai-suggestions button").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById("shopAIInput");
+    input.value = button.dataset.question;
+    document.getElementById("shopAIForm").requestSubmit();
+  });
+});
+
+
+/* ================= REFRESH ALL ================= */
 
 function refreshEverything() {
-  saveDatabase();
-
   renderDashboard();
   renderSales();
   renderStock();
-  renderCredits();
+  renderSmartStock();
   renderSuppliers();
-  renderReport();
+  renderCredits();
+  refreshProductOptions();
 
-  updateProductDropdowns();
+  const reportType = document.getElementById("reportType");
+  if (reportType) renderReport();
+
+  updateSaleCalculation();
+  updateCreditCalculation();
+  updateSupplierCalculation();
 }
 
+/* Keep these functions available to shopai.js */
+window.db = db;
+window.money = money;
+window.createId = createId;
+window.localDateKey = localDateKey;
+window.dateKey = dateKey;
+window.monthOf = monthOf;
+window.monthKey = monthKey;
+window.groupSales = groupSales;
+window.refreshEverything = refreshEverything;
 
-/* =========================================
-   24. START APPLICATION
-========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-  updateHeaderDate();
-  openApplication();
+/* ================= AUTOMATIC DATE REFRESH ================= */
 
-  // Refresh the displayed date when the day changes
-  setInterval(() => {
-    updateHeaderDate();
-    renderDashboard();
-    renderSales();
-  }, 60000);
-});
+setInterval(() => {
+  document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+  renderDashboard();
+}, 60000);
+
+
+/* ================= START APPLICATION ================= */
+
+(function initialise() {
+  const account = localStorage.getItem(ACCOUNT_KEY);
+
+  if (account) {
+    openApplication();
+    showAuthForm("loginForm");
+  } else {
+    authScreen.classList.remove("hidden");
+    appScreen.classList.add("hidden");
+    showAuthForm("registerForm");
+  }
+})();
