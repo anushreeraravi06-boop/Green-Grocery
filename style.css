@@ -1,22 +1,19 @@
 
-/* ======================================
-   GREENGROCER - COMPLETE DESIGN
-====================================== */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --green: #789477;
-  --green-dark: #506d50;
-  --green-light: #e8efe5;
-  --cream: #fbfaf6;
+  --green: #557b61;
+  --green-dark: #355b43;
+  --green-light: #e7f0e7;
+  --cream: #faf8f0;
+  --pink: #f5e5e8;
   --white: #ffffff;
-  --pink: #f5e5e7;
-  --pink-dark: #e8cdd2;
-  --text: #303b31;
-  --muted: #7c877c;
-  --border: #e7e9e1;
-  --danger: #c75b5b;
-  --shadow: 0 5px 22px rgba(50, 70, 50, .07);
-  --radius: 15px;
+  --text: #27372d;
+  --muted: #778278;
+  --border: #e5e9e1;
+  --danger: #c65353;
+  --shadow: 0 8px 25px rgba(40, 65, 45, .07);
+  --radius: 16px;
 }
 
 * {
@@ -26,7 +23,7 @@
 }
 
 body {
-  font-family: "DM Sans", Arial, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   background: var(--cream);
   color: var(--text);
   min-height: 100vh;
@@ -38,31 +35,33 @@ button, input, select {
 
 button {
   cursor: pointer;
+  border: none;
   transition: .2s ease;
 }
 
 button:hover {
   transform: translateY(-1px);
+  filter: brightness(.97);
 }
 
 input, select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--white);
+  border-radius: 10px;
+  background: white;
   color: var(--text);
   outline: none;
-  margin: 7px 0 16px;
+  margin: 7px 0 15px;
 }
 
 input:focus, select:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(120,148,119,.13);
+  box-shadow: 0 0 0 3px rgba(85, 123, 97, .12);
 }
 
 input[readonly] {
-  background: #f1f3ed;
+  background: #f0f3ed;
   font-weight: 700;
 }
 
@@ -70,135 +69,93 @@ label {
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: var(--text);
+  margin-top: 7px;
+  color: #435348;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* ======================================
-   AUTHENTICATION
-====================================== */
+/* LOGIN */
 
 .auth-screen {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 430px;
   align-items: center;
-  gap: 45px;
+  justify-content: center;
+  gap: 70px;
   padding: 55px 9%;
   background:
-    radial-gradient(circle at 10% 10%, #e9f0e5, transparent 35%),
+    radial-gradient(circle at 10% 15%, #e4efe1 0, transparent 35%),
+    radial-gradient(circle at 90% 85%, #f4e5e8 0, transparent 35%),
     var(--cream);
 }
 
 .auth-brand {
-  text-align: center;
-  padding: 35px;
+  max-width: 570px;
 }
 
 .brand-logo {
   font-size: 65px;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .auth-brand h1 {
-  font-size: clamp(34px, 5vw, 52px);
+  font-size: clamp(38px, 5vw, 62px);
   color: var(--green-dark);
   font-weight: 800;
   letter-spacing: -2px;
 }
 
-.auth-brand > p:first-of-type {
+.auth-brand p {
   color: var(--muted);
-  margin-top: 8px;
+  margin-top: 12px;
+  line-height: 1.7;
 }
 
 .brand-art {
-  font-size: 55px;
-  margin: 45px 0;
-  letter-spacing: 8px;
+  font-size: 38px;
+  margin: 35px 0;
+  letter-spacing: 10px;
 }
 
 .auth-brand h3 {
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-.auth-brand p:last-child {
-  color: var(--muted);
-  font-size: 14px;
+  font-size: 23px;
+  margin-top: 15px;
 }
 
 .auth-card {
-  background: var(--white);
-  padding: 38px;
+  background: white;
+  padding: 35px;
   border-radius: 22px;
   box-shadow: var(--shadow);
   width: 100%;
-  max-width: 460px;
-  justify-self: center;
 }
 
 .auth-card h2 {
-  font-size: 28px;
+  color: var(--green-dark);
+  font-size: 26px;
   margin-bottom: 8px;
-  color: var(--green-dark);
 }
 
-.auth-card form > p:first-of-type {
+.auth-card form > p {
   color: var(--muted);
-  margin-bottom: 25px;
   font-size: 14px;
-}
-
-.auth-links {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  margin-bottom: 15px;
-  gap: 10px;
-}
-
-.auth-links label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.auth-links input {
-  width: auto;
-  margin: 0;
-}
-
-.auth-links a, .auth-switch a,
-#backToLogin {
-  color: var(--green-dark);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.primary-btn, .secondary-btn {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 9px;
-  font-weight: 700;
+  margin-bottom: 20px;
 }
 
 .primary-btn {
   background: var(--green);
   color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
 }
 
 .primary-btn:hover {
   background: var(--green-dark);
-}
-
-.secondary-btn {
-  background: var(--green-light);
-  color: var(--green-dark);
 }
 
 .auth-card .primary-btn {
@@ -206,51 +163,75 @@ label {
   margin-top: 8px;
 }
 
-.or-divider {
-  text-align: center;
-  color: var(--muted);
-  margin: 18px 0;
-  font-size: 12px;
+.secondary-btn {
+  background: var(--green-light);
+  color: var(--green-dark);
+  padding: 11px 17px;
+  border-radius: 10px;
+  font-weight: 700;
 }
 
 .google-btn {
   width: 100%;
   background: white;
   border: 1px solid var(--border);
-  border-radius: 9px;
   padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  border-radius: 10px;
   font-weight: 700;
-  color: var(--text);
-}
-
-.google-btn:hover {
-  background: #f8faf7;
 }
 
 .google-icon {
-  font-weight: 800;
-  font-size: 21px;
   color: #4285f4;
+  font-weight: 800;
+  margin-right: 10px;
+}
+
+.or-divider {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 17px 0;
 }
 
 .auth-switch {
   text-align: center;
-  font-size: 13px;
   margin-top: 22px;
+  font-size: 13px;
+}
+
+.auth-card a {
+  color: var(--green-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.auth-links label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.auth-links input {
+  width: auto;
+  margin: 0;
 }
 
 .message {
-  font-size: 13px;
   margin-top: 12px;
+  font-size: 13px;
 }
 
-/* ======================================
-   APPLICATION LAYOUT
-====================================== */
+/* APPLICATION LAYOUT */
 
 .app-screen {
   min-height: 100vh;
@@ -260,11 +241,11 @@ label {
   width: 255px;
   position: fixed;
   inset: 0 auto 0 0;
-  background: var(--white);
-  border-right: 1px solid var(--border);
-  padding: 25px 16px;
+  background: var(--green-dark);
+  color: white;
   display: flex;
   flex-direction: column;
+  padding: 27px 17px;
   z-index: 20;
 }
 
@@ -272,58 +253,55 @@ label {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px 30px;
+  padding: 5px 8px 30px;
 }
 
 .sidebar-brand > span {
-  font-size: 32px;
+  font-size: 34px;
 }
 
 .sidebar-brand h2 {
-  color: var(--green-dark);
   font-size: 19px;
 }
 
 .sidebar-brand small {
-  color: var(--muted);
-  font-size: 10px;
+  color: #d3e1d4;
+  font-size: 11px;
 }
 
 .sidebar nav {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 8px;
 }
 
 .nav-btn {
-  border: none;
-  background: transparent;
   text-align: left;
   padding: 13px 14px;
+  background: transparent;
+  color: #e6eee6;
   border-radius: 10px;
-  color: #657265;
+  font-size: 14px;
   font-weight: 600;
-  font-size: 13px;
 }
 
-.nav-btn:hover, .nav-btn.active {
-  background: var(--green-light);
-  color: var(--green-dark);
+.nav-btn:hover,
+.nav-btn.active {
+  background: rgba(255,255,255,.16);
+  color: white;
 }
 
 .logout-btn {
   margin-top: auto;
+  background: #ffffff1c;
+  color: white;
+  border-radius: 10px;
   padding: 13px;
-  background: var(--pink);
-  color: #8b505b;
-  border: none;
-  border-radius: 9px;
   font-weight: 700;
 }
 
 .main-content {
   margin-left: 255px;
-  padding: 25px 35px 50px;
+  padding: 28px 34px 55px;
   min-height: 100vh;
 }
 
@@ -331,18 +309,18 @@ label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0 25px;
+  padding: 5px 0 25px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 28px;
 }
 
 .topbar h3 {
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .topbar p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 5px;
 }
 
@@ -351,21 +329,19 @@ label {
   align-items: center;
   gap: 12px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .user-avatar {
-  background: var(--green-light);
-  width: 39px;
-  height: 39px;
+  background: var(--pink);
   border-radius: 50%;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
 }
 
-/* ======================================
-   PAGES AND HEADINGS
-====================================== */
+/* PAGES */
 
 .page {
   display: none;
@@ -373,40 +349,39 @@ label {
 
 .page.active-page {
   display: block;
-  animation: appear .25s ease;
+  animation: fadeIn .25s ease;
 }
 
-@keyframes appear {
+@keyframes fadeIn {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .page-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
 }
 
 .page-heading h1 {
-  font-size: 26px;
+  font-size: clamp(23px, 3vw, 30px);
   color: var(--green-dark);
-  margin-bottom: 7px;
 }
 
 .page-heading p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  margin-top: 6px;
 }
 
 .page-heading input {
   max-width: 190px;
+  margin: 0;
 }
 
-/* ======================================
-   DASHBOARD CARDS
-====================================== */
+/* DASHBOARD CARDS */
 
 .stats-grid {
   display: grid;
@@ -416,45 +391,62 @@ label {
 }
 
 .stat-card {
-  background: var(--white);
+  background: white;
   padding: 22px;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
-  min-width: 0;
+  border-top: 4px solid var(--green);
+}
+
+.stat-card:nth-child(2) {
+  border-top-color: #d69ba9;
+}
+
+.stat-card:nth-child(3) {
+  border-top-color: #d6b46e;
+}
+
+.stat-card:nth-child(4) {
+  border-top-color: #8ba8a0;
 }
 
 .stat-card span {
+  display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .stat-card h2 {
   color: var(--green-dark);
-  font-size: 25px;
-  margin-top: 12px;
+  font-size: clamp(22px, 2.5vw, 29px);
+  margin-top: 13px;
   overflow-wrap: anywhere;
 }
 
+/* CONTENT CARDS */
+
 .content-card {
-  background: var(--white);
+  background: white;
+  padding: 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 23px;
-  margin-bottom: 20px;
   box-shadow: var(--shadow);
+  margin-bottom: 22px;
+  min-width: 0;
 }
 
 .content-card h3 {
-  font-size: 16px;
+  font-size: 17px;
   margin-bottom: 18px;
+  color: var(--green-dark);
 }
 
 .two-column {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 18px;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
 }
 
 .quick-actions {
@@ -464,17 +456,14 @@ label {
 }
 
 .quick-actions button {
-  background: var(--green-light);
-  border: 1px solid #dce7d8;
-  color: var(--green-dark);
   padding: 13px 17px;
-  border-radius: 9px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  border-radius: 10px;
   font-weight: 700;
 }
 
-/* ======================================
-   TABLES
-====================================== */
+/* TABLES */
 
 .table-wrap {
   width: 100%;
@@ -487,20 +476,18 @@ table {
   min-width: 570px;
 }
 
-th {
-  background: #f1f5ee;
-  color: var(--green-dark);
-  font-size: 12px;
+th, td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  padding: 13px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
-td {
-  padding: 13px;
-  font-size: 12px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+th {
+  background: #f3f6f0;
+  color: var(--green-dark);
+  font-weight: 800;
 }
 
 tbody tr:hover {
@@ -510,214 +497,152 @@ tbody tr:hover {
 td button {
   background: var(--green-light);
   color: var(--green-dark);
-  padding: 7px 10px;
-  border: none;
-  border-radius: 6px;
+  padding: 8px 11px;
+  border-radius: 8px;
   font-weight: 700;
 }
 
-/* ======================================
-   REPORTS
-====================================== */
-
-#reportsPage .content-card label {
-  margin-top: 10px;
-}
-
-#reportsPage .content-card select,
-#reportsPage .content-card input {
-  max-width: 350px;
-}
-
-#reportsPage .content-card .primary-btn,
-#reportsPage .content-card .secondary-btn {
-  margin: 8px 8px 0 0;
-}
-
-#salesChart {
-  width: 100%;
-  max-height: 350px;
-}
-
-/* ======================================
-   MODALS
-====================================== */
+/* MODALS */
 
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(24, 36, 25, .55);
-  z-index: 100;
+  background: rgba(20, 35, 25, .55);
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 18px;
+  align-items: center;
+  padding: 20px;
+  z-index: 100;
   overflow-y: auto;
 }
 
 .modal-content {
-  background: var(--white);
+  position: relative;
+  background: white;
   width: 100%;
-  max-width: 490px;
-  max-height: 92vh;
+  max-width: 470px;
+  max-height: 90vh;
   overflow-y: auto;
   padding: 30px;
-  border-radius: 18px;
-  box-shadow: 0 15px 55px rgba(0,0,0,.15);
-  position: relative;
+  border-radius: 19px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
 }
 
 .modal-content h2 {
   color: var(--green-dark);
-  margin-bottom: 23px;
-  font-size: 23px;
+  margin-bottom: 22px;
+  padding-right: 25px;
 }
 
 .close-modal {
   position: absolute;
-  right: 17px;
-  top: 12px;
+  right: 18px;
+  top: 13px;
   background: var(--pink);
-  color: #8b505b;
-  border: none;
+  color: #704d55;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 22px;
+  font-size: 23px;
 }
 
-/* ======================================
-   VOICE ASSISTANT
-====================================== */
-
-#voiceModal .modal-content {
-  text-align: center;
+.modal-content > .primary-btn {
+  width: 100%;
+  margin-top: 12px;
 }
 
-#voiceStatus {
-  color: var(--muted);
-  margin: 15px 0;
+/* REPORTS */
+
+#reportType {
+  max-width: 260px;
 }
 
-#startVoiceBtn {
-  margin: 12px;
+#dailyFilter,
+#monthlyFilter,
+#yearlyFilter {
+  max-width: 280px;
 }
 
-#voiceTranscript, #voiceResponse {
-  margin-top: 16px;
+#salesChart {
+  width: 100%;
+  max-height: 330px;
+}
+
+#topProductsList > * {
   padding: 12px;
-  background: var(--green-light);
+  margin-bottom: 8px;
   border-radius: 9px;
-  overflow-wrap: anywhere;
+  background: var(--green-light);
 }
 
-/* ======================================
-   SHOPAI
-====================================== */
+/* VOICE AND SHOP AI */
 
-.shopai-float {
+#voiceModal .modal-content,
+#shopAIPanel {
+  border-top: 5px solid var(--green);
+}
+
+#voiceStatus,
+#voiceTranscript,
+#voiceResponse {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  background: #f2f6ef;
+  line-height: 1.6;
+}
+
+#shopAIPanel {
   position: fixed;
-  bottom: 25px;
-  right: 25px;
-  z-index: 50;
+  right: 22px;
+  bottom: 85px;
+  width: min(390px, calc(100vw - 30px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 17px;
+  padding: 20px;
+  box-shadow: 0 12px 45px rgba(0,0,0,.18);
+  z-index: 80;
+}
+
+#shopAIFloatingBtn {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
   background: var(--green-dark);
   color: white;
-  border: none;
+  padding: 14px 19px;
   border-radius: 30px;
-  padding: 15px 21px;
-  box-shadow: 0 5px 20px rgba(40,70,40,.2);
+  box-shadow: var(--shadow);
+  z-index: 81;
   font-weight: 700;
 }
 
-.shopai-panel {
-  position: fixed;
-  right: 25px;
-  bottom: 90px;
-  z-index: 60;
-  width: min(370px, calc(100vw - 30px));
-  height: 480px;
-  max-height: 70vh;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.14);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.shopai-header {
-  background: var(--green-dark);
-  color: white;
-  padding: 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-}
-
-.shopai-header button {
-  border: none;
-  background: transparent;
-  color: white;
-  font-size: 22px;
-}
-
-.shopai-chat {
-  flex: 1;
-  padding: 15px;
+#shopAIChat {
+  max-height: 280px;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: #fbfcf9;
-}
-
-.ai-message, .user-message {
-  padding: 11px 13px;
-  border-radius: 12px;
-  max-width: 88%;
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.ai-message {
-  background: var(--green-light);
-  align-self: flex-start;
-}
-
-.user-message {
-  background: var(--pink);
-  align-self: flex-end;
+  margin: 15px 0;
 }
 
 #shopAIForm {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
-  border-top: 1px solid var(--border);
+  gap: 8px;
 }
 
-#shopAIForm input {
-  flex: 1;
+#shopAIInput {
   min-width: 0;
   margin: 0;
 }
 
 #shopAIForm button {
-  border: none;
   background: var(--green);
   color: white;
-  padding: 11px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-radius: 9px;
 }
 
-/* ======================================
-   RESPONSIVE DESIGN
-====================================== */
+/* RESPONSIVE TABLET */
 
 @media (max-width: 1050px) {
   .sidebar {
@@ -726,83 +651,102 @@ td button {
 
   .main-content {
     margin-left: 215px;
-    padding: 22px;
+    padding: 24px;
   }
 
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .auth-screen {
+    gap: 35px;
+    padding: 40px;
+  }
 }
 
-@media (max-width: 720px) {
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 700px) {
   .auth-screen {
     grid-template-columns: 1fr;
-    padding: 25px 16px;
-    gap: 10px;
+    gap: 25px;
+    padding: 28px 17px;
   }
 
   .auth-brand {
-    padding: 15px;
+    text-align: center;
+    margin: auto;
+  }
+
+  .brand-logo {
+    font-size: 45px;
+  }
+
+  .auth-brand h1 {
+    font-size: 38px;
   }
 
   .brand-art {
-    margin: 20px 0;
-    font-size: 35px;
+    font-size: 27px;
+    margin: 17px 0;
+    letter-spacing: 4px;
   }
 
   .auth-card {
-    padding: 25px;
+    padding: 25px 20px;
+    max-width: 460px;
+    margin: auto;
   }
 
   .sidebar {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    position: relative;
     width: 100%;
-    height: auto;
-    padding: 7px;
-    border-top: 1px solid var(--border);
-    border-right: none;
-    background: white;
+    padding: 15px;
   }
 
-  .sidebar-brand, .logout-btn {
-    display: none;
+  .sidebar-brand {
+    padding: 3px 5px 14px;
   }
 
   .sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    display: flex;
+    overflow-x: auto;
+    gap: 7px;
+    padding-bottom: 8px;
   }
 
   .nav-btn {
-    text-align: center;
-    padding: 10px 3px;
-    font-size: 10px;
-    line-height: 1.4;
-    white-space: normal;
+    white-space: nowrap;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .logout-btn {
+    margin-top: 10px;
+    align-self: flex-end;
+    padding: 9px 14px;
   }
 
   .main-content {
     margin-left: 0;
-    padding: 17px 13px 100px;
+    padding: 18px 13px 90px;
   }
 
   .topbar {
-    padding-bottom: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+  }
+
+  .topbar h3 {
+    font-size: 18px;
+  }
+
+  .user-info {
+    font-size: 12px;
   }
 
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .page-heading h1 {
-    font-size: 22px;
   }
 
   .page-heading input {
@@ -819,25 +763,25 @@ td button {
   }
 
   .stat-card h2 {
-    font-size: 20px;
+    font-size: 21px;
+  }
+
+  .two-column {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
   .content-card {
     padding: 16px;
   }
 
-  .two-column {
-    grid-template-columns: 1fr;
+  .modal-content {
+    padding: 25px 19px;
   }
 
-  .shopai-float {
-    bottom: 83px;
-    right: 13px;
-  }
-
-  .shopai-panel {
-    bottom: 145px;
-    right: 10px;
+  #shopAIFloatingBtn {
+    right: 15px;
+    bottom: 15px;
   }
 }
 
@@ -846,11 +790,7 @@ td button {
     grid-template-columns: 1fr;
   }
 
-  .nav-btn {
-    font-size: 9px;
-  }
-
   .auth-card {
-    padding: 20px;
+    padding: 21px 16px;
   }
 }
